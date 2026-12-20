@@ -21,7 +21,7 @@ DO.more=()=>dlg(`<h2>Mais opções</h2><div class="mo">${[['token','Criar ficha'
 DO.reveal=()=>{const v=S.view;$('dlg').close();act(()=>say(`${P(v).name} revelou a mão: ${P(v).hand.map(h=>D(C(h)).n).join(', ')||'vazia'}`));toast('Sua mão foi revelada no registro.')};
 /* relógio do turno */
 const mmss=s=>{s=Math.max(0,Math.floor(s));return(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')};
-setInterval(()=>{const c=document.getElementById('clk');if(c&&S?.t0&&!S.over)c.textContent=`${mmss((Date.now()-S.t0)/1000)} de ${mmss((Date.now()-(S.g0||S.t0))/1000)}`},1000);
+setInterval(()=>{if($('game').hidden&&document.getElementById('arw')?.innerHTML)arrows();const c=document.getElementById('clk');if(c&&S?.t0&&!S.over)c.textContent=`${mmss((Date.now()-S.t0)/1000)} de ${mmss((Date.now()-(S.g0||S.t0))/1000)}`},1000);
 
 
 DO.stmin=()=>{const i=S.stack.at(-1);stMin=stMin===i?null:i;stack()};

@@ -158,8 +158,25 @@ dialog .acts:last-child{position:sticky;bottom:-20px;background:var(--deep);padd
  dialog{padding:12px 14px;max-height:94vh;--cw:88px}dialog h2{font-size:18px}dialog p{margin-bottom:6px;font-size:14px}.grid{margin:6px 0;gap:8px}dialog .acts:last-child{bottom:-12px;margin:6px 0 -8px;padding:7px 0}.see{--cw:calc(62vh*.716);flex-wrap:nowrap}
  #side{display:none}
 }
+body #stack.aim{--cw:62px;width:auto;padding:5px;min-width:0}body #stack.aim .skt{display:none}body #stack.aim .skc{padding-left:44px}body #stack.aim .ski{margin-left:-44px}
 </style></head><body>""")
 r("m.innerHTML=`<h3>${esc(d.n)}</h3>`+","m.innerHTML=`<h3>${esc(d.n)}</h3>`+b('see','Ver carta grande')+")
 r("if(a==='kwm')return DO.kw();","if(a==='see')return dlg(`<div class=\"see\">${cardH(id,{still:1}).replace(' tap','')}<div><h2>${esc(D(c).n)}</h2><p>${esc(D(c).t)}</p>${esc(D(c).x)}</div></div><div class=\"acts\">${closeB}</div>`);if(a==='kwm')return DO.kw();")
 r("Math.max(56,m+14-h)","Math.max(innerHeight<520?6:56,m+14-h)")
+r("if(!NET)LS.set('save',{S,db:used()});loop()}","if(!NET)LS.set('save',{S,db:used()});arrows();loop()}")
+r("const canBlock=(b,a)=>!b.tap&&!prot(a,b)&&","const canBlock=(b,a)=>!b.tap&&!prot(a,b)&&!noBlk(b,a)&&")
+r("}P(i).xl=0;for(","}P(i).xl=xLand(i);S.xc=0;S.atkd=[];for(")
+r("if(p.bot)while(p.hand.length>7)","if(p.bot&&!noMax(S.act))while(p.hand.length>7)")
+r("if(P(S.view).hand.length>7&&!force7)","if(P(S.view).hand.length>7&&!noMax(S.view)&&!force7)")
+r("${P(v).hand.length>7?'Mão com","${P(v).hand.length>7&&!noMax(v)?'Mão com")
+r("P(S.act).oa=new Set(Object.values(S.att)).size;","P(S.act).oa=Math.max(P(S.act).oa||0,new Set(Object.values(S.att)).size);S.atkd=[...new Set([...(S.atkd||[]),...ids])];")
+r("if(!S.over){S.ph=2;fire('main2',{p:S.act})}","if(!S.over){if(S.xc>0){S.xc--;S.ph=1;say('Fase de combate adicional');fire('combat',{p:S.act})}else{S.ph=2;fire('main2',{p:S.act})}}")
+r("if(S.ph===1){botAttack(i);","if(S.ph===1){botAttack(i);botTax(i);")
+r("is(c,'Creature')&&/^\\d+\\/\\d+$/.test(D(c).p||'')","is(c,'Creature')&&numP(D(c))")
+r("const pt=is(c,'Creature')||d.p?(/^\\d+\\/\\d+$/.test(d.p||'')?","const pt=is(c,'Creature')||d.p?(numP(d)&&(o.bf||!/\\*/.test(d.p))?")
+r("const kwB=c=>{if(!c.eot&&!c.kwc&&!is(c,'Creature'))return'';","const numP=d=>/^\\d+\\/\\d+$/.test(d.p||'')||(/\\*/.test(d.p||'')&&statics(d).some(s=>s.mul));\nconst kwB=c=>{if(!c.eot&&!c.kwc&&!c.cho&&!is(c,'Creature'))return'';")
+r("if(c.stun)l.push(","if(c.cho)l.unshift(PTC[c.cho]?'Cor: '+PTC[c.cho]:c.cho);if(c.stun)l.push(")
+r("for(const k of ['back',","for(const k of ['ch','pre','cho','ltid','cnt','back',") if "for(const k of ['back'," in s else r("for(const k of ['eot',","for(const k of ['ch','pre','cho','ltid','cnt','eot',")
+r("/* site */","""#arw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:36;pointer-events:none}#arw .fl{stroke-dasharray:14 9;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-23}}#arw .rg{animation:rg .8s ease-in-out infinite alternate}@keyframes rg{to{stroke-opacity:.35}}
+/* site */""")
 open(p,'w').write(s)

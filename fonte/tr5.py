@@ -1,6 +1,6 @@
 t=open('/home/claude/tr.py').read().split('\n')
 i=[k for k,l in enumerate(t) if 'base([\'Frostboil' in l][0]
-head='\n'.join(t[:i]).replace("'quarteto.manual','true'","'x','1'")
+head='\n'.join(t[:i]).replace("'quarteto.manual','true'","'x','1'").replace("'quarteto.semalvo','true'","'x2','1'")
 body='''
     g.evaluate("""()=>{const L=(n,t,x,o={})=>__q.DB[n.toLowerCase()]={n,t,x,m:o.m||'',v:o.v??2,p:o.p||'',kw:o.kw||[],pr:'',ly:o.ly||''};
     L('Anthem','Enchantment','Creatures you control get +1/+1 and have indestructible.');L('Rally','Sorcery','Creatures you control get +2/+2 until end of turn.');

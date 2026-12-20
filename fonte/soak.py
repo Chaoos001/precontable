@@ -28,7 +28,7 @@ AP="""()=>{if(!__q.S)return'no';const S=__q.S,$=q=>document.querySelector(q),vis
  for(const k of['uncover','keep','block','resolve'])if(by(k)){by(k).click();return k}if(by('pass')){by('pass').click();return'pass'}
  if(S.stack.length||S.act!==0)return'w';
  const can=[...document.querySelectorAll('#hand .card.can')];if(can.length&&S.ph!==1){r(can).click();return'cast'}
- if(S.ph!==1&&Math.random()<.35){const l=S.pl[0].bf.flatMap(id=>__q.acts(__q.D(S.cards[id])).map((a,k)=>[id,k,a]).filter(x=>!x[2].hand));if(l.length){const x=r(l);window.__act(x[0],x[1]);return'act '+__q.D(S.cards[x[0]]).n}}
+ if(S.ph!==1&&Math.random()<.35){const l=S.pl[0].bf.flatMap(id=>__q.acts(__q.D(S.cards[id])).map((a,k)=>[id,k,a]).filter(x=>!x[2].hand));if(l.length){const x=r(l);const nn=__q.D(S.cards[x[0]]).n;window.__act(x[0],x[1]);return'act '+nn}}
  if(S.ph===1){const a=[...document.querySelectorAll('#mine .card.can:not(.sel)')];if(a.length&&Math.random()<.7){a[0].click();return'atk'}if(by('attack')){by('attack').click();return'attack'}}
  if(by('next')){by('next').click();return'next'}if(by('end')){by('end').click();return'end'}return'?'}"""
 with sync_playwright() as p:
