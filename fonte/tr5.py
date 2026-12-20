@@ -64,7 +64,7 @@ body='''
     T('iff',a)
     def a():
         ev("base();mk('Raider','bf');__q.draw_()");g.locator('#mine .card').last.click(button='right');g.click('#menu [data-m=kwm]');g.uncheck('#kwe');g.click('[data-do=kwset]:has-text("Voar")');W(100);ok('etiqueta manual',C('Raider')['k']==['Flying'])
-        ev("base(['Weird'])");hand('Weird');g.click('#ctl [data-do=quick]',timeout=9000);g.screenshot(path='t5d.png');g.click('[data-a=tre]');ok('painel rapido','Treasure' in ' '.join(st()['bf'][0]))
+        ev("base(['Weird'])");hand('Weird');g.click('#ctl [data-do=quick]',timeout=9000);g.screenshot(path='t5d.png');g.click('#dlg [data-a="cat:tk"]');g.click('#dlg [data-a="u:0"]');W(200);ok('painel rapido','Treasure' in ' '.join(st()['bf'][0]));g.evaluate("document.getElementById('dlg').close()")
     T('kwm',a)
     def a():
         ev("()=>{document.getElementById('dlg').close();const L=(n,t,x)=>__q.DB[n.toLowerCase()]={n,t,x,m:'',v:0,p:'',kw:[],pr:''};L('Terramorphic Expanse','Land','{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.');base();mk('Terramorphic Expanse','bf');mk('Island','bf');mk('Island','lib');__q.draw_()}")
