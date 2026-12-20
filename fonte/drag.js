@@ -8,7 +8,7 @@ document.addEventListener('pointercancel',dgEnd);
 document.addEventListener('pointerup',e=>{if(!dg||e.pointerId!==dg.pid)return;if(!dg.g){dg=null;return}const z=zoneAt(e.clientX,e.clientY),d=dg;dgEnd();held=true;setTimeout(()=>held=false,60);if(!z||!S)return;const id=d.id,w=where(id);if(!w)return;const[i,k]=[+z.dataset.z.split(':')[0],z.dataset.z.split(':')[1]];let xy=null;
  if(k==='bf'){const r=z.getBoundingClientRect(),h=d.w*88/63,px=(e.clientX-d.ox-r.left)/r.width*100,py=(e.clientY-d.oy-r.top)/r.height*100,mx=d.w/2/r.width*100,my=h/2/r.height*100;xy=[Math.round(Math.max(mx,Math.min(100-mx,px))*10)/10,Math.round(Math.max(Math.min(my,50),Math.min(Math.max(100-my,50),py))*10)/10];if(i!==S.view)xy[1]=Math.round((100-xy[1])*10)/10}
  if(w[1]===k&&w[0]===i){if(k!=='bf')return;return act(()=>{C(id).xy=xy;C(id).zi=S.zi=(S.zi||0)+1})}
- if(k==='bf'&&(w[1]==='hand'||w[1]==='cmd')&&i===S.view&&!S.mull){C(id).xy=xy;C(id).zi=S.zi=(S.zi||0)+1;return tapCard(id,e)}act(()=>{if(k==='bf')C(id).xy=xy;move(id,i,k)})});
+ if(k==='bf'&&(w[1]==='hand'||w[1]==='cmd'||playable(S.view,id))&&i===S.view&&!S.mull){C(id).xy=xy;C(id).zi=S.zi=(S.zi||0)+1;return tapCard(id,e)}act(()=>{if(k==='bf'&&w[1]==='bf')take(id,i);else move(id,i,k);if(k==='bf'&&C(id))C(id).xy=xy})});
 DO.tidy=()=>act(()=>{P(S.view).bf.forEach(id=>{delete C(id).xy;delete C(id).zi})});
 /* atalhos de teclado */
 let hov=null;document.addEventListener('mouseover',e=>{hov=e.target.closest?.('#game .card')?.dataset.id||null});

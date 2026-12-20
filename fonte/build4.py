@@ -179,4 +179,22 @@ r("if(c.stun)l.push(","if(c.cho)l.unshift(PTC[c.cho]?'Cor: '+PTC[c.cho]:c.cho);i
 r("for(const k of ['back',","for(const k of ['ch','pre','cho','ltid','cnt','back',") if "for(const k of ['back'," in s else r("for(const k of ['eot',","for(const k of ['ch','pre','cho','ltid','cnt','eot',")
 r("/* site */","""#arw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:36;pointer-events:none}#arw .fl{stroke-dasharray:14 9;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-23}}#arw .rg{animation:rg .8s ease-in-out infinite alternate}@keyframes rg{to{stroke-opacity:.35}}
 /* site */""")
+r("if(fs?.[1]&&fs[1].image_uris)o.b=face(fs[1],c);","if(fs?.[1]&&fs[1].image_uris)o.b=face(fs[1],c);const tk=(c.all_parts||[]).filter(z=>z.component==='token').map(z=>[z.name,z.id]);if(tk.length)o.tk=tk;")
+r("for(const k of ['ch','pre',","for(const k of ['pb','fd','ch','pre',")
+r("delete c.dt;delete c.eot;","delete c.dt;delete c.eot;") if "delete c.dt;delete c.eot;" in s else None
+r("function finishEnd(){emptyPools();","function finishEnd(){emptyPools();pbEnd();")
+r("fire('cast',{c,p:i});return true}","fire('cast',{c,p:i});if(w[1]==='ex')fire('pex',{c,p:i});if(w[1]!=='hand')fire('pnh',{c,p:i});return true}")
+r("if(tap)c.tap=true;delete c.tp0;return true}","if(tap)c.tap=true;delete c.tp0;if(w[1]==='ex')fire('pex',{c,p:i});if(w[1]!=='hand')fire('pnh',{c,p:i});return true}")
+r("me.hand.map(id=>cardH(id,{can:","[...me.hand,...pbL(v)].map(id=>cardH(id,{px:where(id)[1]==='ex',can:")
+r("setProperty('--n',me.hand.length||1)","setProperty('--n',(me.hand.length+pbL(v).length)||1)")
+r("if(w[0]===v&&(w[1]==='hand'||w[1]==='cmd')){","if((w[0]===v&&(w[1]==='hand'||w[1]==='cmd'))||playable(v,id)){")
+r("const land=p.hand.find(","const land=[...p.hand,...pbL(i)].find(")
+r("const o=[...p.cmd,...p.hand].filter(","const o=[...p.cmd,...p.hand,...pbL(i)].filter(")
+r("if(o.can)cl.push('can');","if(o.can)cl.push('can');if(o.px)cl.push('px');if(c.fd!=null&&c.fd!==S.view&&where(id)?.[1]==='ex')return`<div class=\"card back\" data-id=\"${id}\" tabindex=\"0\" role=\"button\" aria-label=\"Carta virada para baixo\"></div>`;const art=c.tok?tokImg(d):d.i;")
+r("${d.i?`<img src=\"${esc(d.i)}\" alt=\"\" decoding=\"sync\">`:''}","${art?`<img src=\"${esc(art)}\" alt=\"\" decoding=\"sync\" onerror=\"this.remove()\">`:''}${o.px?'<span class=\"pxl\">Do exílio</span>':''}")
+r("function menu(id,x,y){const c=C(id),w=where(id);if(!c||!w)return;","function menu(id,x,y){const c=C(id),w=where(id);if(!c||!w||(c.fd!=null&&c.fd!==S.view&&w[1]==='ex'))return;")
+r("b('see','Ver carta grande')+","b('see','Ver carta grande')+(playable(S.view,id)?b('pex','Jogar do exílio'):'')+(w[0]!==S.view&&w[0]>=0?b('take',bf?'Roubar: tomar o controle':'Pôr no meu campo')+(bf?'':b('lend','Exilar e poder jogar')):'')+")
+r("if(a==='kwm')return DO.kw();","if(a==='pex')return void(is(c,'Land')?playLand(S.view,id):castH(S.view,id));if(a==='take')return act(()=>{take(id,S.view);say(`${P(S.view).name} tomou o controle de ${D(C(id)).n}`)});if(a==='lend')return act(()=>{if(w[1]!=='ex')move(id,c.o,'ex');if(C(id))C(id).pb={i:S.view,u:'x',t:S.turn,any:1};say(`${P(S.view).name} pode jogar ${D(C(id)).n} do exílio`)});if(a==='kwm')return DO.kw();")
+r("/* site */",""".card.px{outline:2px solid #ffb03a}.pxl{position:absolute;z-index:3;left:0;right:0;top:46%;background:#ffb03a;color:#2a1000;font-weight:800;font-size:11px;line-height:16px;text-align:center}.card.back{background:repeating-linear-gradient(45deg,#5b2a46 0 8px,#472036 8px 16px);border:3px solid #1a0710}
+/* site */""")
 open(p,'w').write(s)
