@@ -37,6 +37,7 @@ label{display:grid;gap:5px;font-size:14px;color:var(--soft)}label>*{color:var(--
 .start{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}.start .go{font-size:18px;padding:12px 28px}
 #msg{white-space:pre-line}
 
+.num .go{flex:none}.btn{display:inline-flex;align-items:center;min-height:40px;border-radius:10px;padding:8px 14px;background:var(--turq);color:var(--ink);font-weight:700;text-decoration:none}.chat{max-height:240px;overflow:auto;margin-bottom:12px}.chat p{margin:0 0 6px;color:var(--bone);overflow-wrap:anywhere}.box p{color:var(--soft)}
 /* site */
 .pbar{height:18px;border-radius:9px;background:var(--mat);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--turq);transition:width .2s}
 #warn{background:var(--hit);color:var(--ink);padding:10px 20px;display:flex;gap:14px;align-items:center;justify-content:center}#warn button{background:var(--ink);flex:none}
@@ -139,9 +140,9 @@ dialog h2{margin:0 0 6px;font-size:24px}dialog p{margin:0 0 12px;color:var(--sof
 
 <div id="warn" role="alert" hidden><span><strong>As imagens não carregaram.</strong> Se você abriu pela prévia do chat, ela bloqueia imagens de fora: baixe o arquivo e abra com dois cliques no Google Chrome. Se já está no Chrome, confira a internet.</span><button data-do="retry">Tentar de novo</button></div>
 <header id="top"></header>
-<main class="pg" id="p-inicio" hidden></main><main class="pg" id="p-decks" hidden></main><main class="pg" id="p-contador" hidden></main><main class="pg" id="p-torneio" hidden></main><main class="pg" id="p-historico" hidden></main>
+<main class="pg" id="p-inicio" hidden></main><main class="pg" id="p-decks" hidden></main><main class="pg" id="p-contador" hidden></main><main class="pg" id="p-torneio" hidden></main><main class="pg" id="p-historico" hidden></main><main class="pg" id="p-online" hidden></main><main class="pg" id="p-conta" hidden></main>
 <main id="setup" hidden>
-<h1>Nova partida</h1>
+<h1>Partida contra bots</h1>
 <p>Jogue contra bots ou passe o aparelho entre amigos. Escolha entre 181 precons oficiais ou cole a sua lista. As imagens das cartas vêm do Scryfall, então é preciso internet.</p>
 <div class="opts">
 <label>Formato<select id="mode"><option value="ffa">Todos contra todos</option><option value="duo">Duplas 2x2 (1 e 3 contra 2 e 4)</option></select></label>
@@ -153,7 +154,7 @@ dialog h2{margin:0 0 6px;font-size:24px}dialog p{margin:0 0 12px;color:var(--sof
 <div class="start"><button class="go" id="start">Começar partida</button><button id="resume" hidden>Continuar a partida salva</button><span id="msg" role="status"></span></div>
 </main>
 
-<footer id="foot">Imagens e dados das cartas: <a href="https://scryfall.com">Scryfall</a>. Listas dos precons: <a href="https://github.com/taw/magic-preconstructed-decks-data">taw/magic-preconstructed-decks-data</a>. Precontable é conteúdo de fã não oficial, permitido pela <a href="https://company.wizards.com/pt-br/legal/fancontentpolicy">Política de Conteúdo de Fãs</a>. Não é aprovado nem endossado pela Wizards. Partes dos materiais usados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC.</footer>
+<footer id="foot"><a href="#" data-do="priv">Privacidade</a>. Imagens e dados das cartas: <a href="https://scryfall.com">Scryfall</a>. Listas dos precons: <a href="https://github.com/taw/magic-preconstructed-decks-data">taw/magic-preconstructed-decks-data</a>. Precontable é conteúdo de fã não oficial, permitido pela <a href="https://company.wizards.com/pt-br/legal/fancontentpolicy">Política de Conteúdo de Fãs</a>. Não é aprovado nem endossado pela Wizards. Partes dos materiais usados são propriedade da Wizards of the Coast. ©Wizards of the Coast LLC.</footer>
 <main id="game" hidden>
 <div id="bar"></div><div id="opps"></div><section id="mine" aria-label="Seu campo"></section>
 <div id="low"><div id="me"></div><div id="hand" aria-label="Sua mão"></div><div id="ctl"></div></div>
@@ -250,7 +251,7 @@ function lose(i,why){if(P(i).out||S.over)return;P(i).out=true;say(`${P(i).name} 
  if(S.att)for(const a in S.att)if(S.att[a]===i)delete S.att[a];
  const t=new Set(S.pl.filter(p=>!p.out).map(p=>p.team));
  if(t.size<2){S.over=S.pl.filter(p=>!p.out).map(p=>p.name).join(' e ')||'Ninguém';say('Vitória de '+S.over);S.pend=null}}
-function record(){if(!S.over||S.rec)return;S.rec=true;const h=LS.get('hist',[]);h.unshift({d:Date.now(),t:S.turn,p:S.pl.map((p,i)=>({n:p.name,k:S.dk?.[i]||'',b:p.bot,w:!p.out,c:S.cards[Object.keys(S.cards).find(x=>S.cards[x].cmd&&S.cards[x].o===i)]?.k||''}))});LS.set('hist',h.slice(0,200))}
+function record(){if(!S.over||S.rec)return;S.rec=true;const h=LS.get('hist',[]);h.unshift({d:Date.now(),t:S.turn,p:S.pl.map((p,i)=>({n:p.name,k:S.dk?.[i]||'',b:NET?i!==NET.seat:p.bot,w:!p.out,c:S.cards[Object.keys(S.cards).find(x=>S.cards[x].cmd&&S.cards[x].o===i)]?.k||''}))});LS.set('hist',h.slice(0,200))}
 function check(){for(let i=0;i<S.pl.length;i++){const p=P(i);for(const id of[...p.bf]){const c=C(id);if(is(c,'Creature')&&/^\d+\/\d+$/.test(D(c).p||'')&&(tou(c)<=0||(!has(c,'Indestructible')&&((c.dmg||0)>=tou(c)||c.dt)))){say(D(c).n+' morreu');move(id,i,'gy')}}
  if(p.life<=0)lose(i,'vida zerada');else if(p.poison>=10)lose(i,'10 marcadores de veneno');else if(Object.values(p.cd).some(v=>v>=21))lose(i,'21 de dano do mesmo comandante')}}
 
@@ -317,7 +318,7 @@ function botStep(){const i=S.act,p=P(i);
   if(o)return void cast(i,o);if(S.ph===2)return endTurn();S.ph=1;return}
  if(S.ph===1){botAttack(i);if(Object.keys(S.att).length)declare();else S.ph=2;return}
  endTurn()}
-function loop(){clearTimeout(timer);if(!S||S.over||paused||S.mull||S.cover||S.pend?.need.length||!P(S.act).bot||$('dlg').open||!$('menu').hidden)return;timer=setTimeout(()=>{botStep();check();draw_()},speed)}
+function loop(){clearTimeout(timer);if(!S||S.over||(NET?S.hold||!driver():paused)||S.mull||S.cover||S.pend?.need.length||!P(S.act).bot||$('dlg').open||!$('menu').hidden)return;timer=setTimeout(()=>{botStep();check();draw_()},speed)}
 
 /* ---------- desenho ---------- */
 const COL={W:'#d9c98a',U:'#3f86c9',B:'#4b4152',R:'#cc4b34',G:'#3f8f52'};
@@ -329,24 +330,24 @@ function field(i){const p=P(i),cs=p.bf.map(C),cr=cs.filter(c=>is(c,'Creature')),
  const atk=i===S.view&&S.act===i&&S.ph===1;
  return`<div class="field" data-z="${i}:bf"><div class="row">${cr.map(c=>cardH(c.id,{bf:1,can:atk&&!c.tap&&haste(c)&&!has(c,'Defender')})).join('')}</div><div class="row">${ot.map(c=>cardH(c.id,{bf:1})).join('')}${lands}</div></div>`}
 const zb=(i,z,t)=>`<button class="z" data-do="zone" data-a="${i}:${z}" data-z="${i}:${z}"><b>${P(i)[z].length}</b>${t}</button>`;
-function draw_(){if(!S)return;record();const v=S.view,me=P(v),n=S.pl.length;
- $('bar').innerHTML=`<b>Precontable</b><button data-do="undo" ${undo.length?'':'disabled'}>Desfazer</button><button data-do="pause" class="${paused?'on':''}">${paused?'Retomar bots':'Pausar bots'}</button><button data-do="token">Criar ficha</button><button data-do="dice">Dados</button><button data-do="log">Registro</button><button data-do="help">Como jogar</button><button data-do="quit">Sair</button><span class="turn">Turno ${S.turn}: ${esc(P(S.act).name)}</span>`;
- $('opps').innerHTML=[...Array(n-1)].map((_,k)=>(v+k+1)%n).map(i=>{const p=P(i);return`<section class="opp ${S.act===i?'act':''} ${p.out?'dead':''}" aria-label="${esc(p.name)}"><div class="head"><button class="life" data-do="life" data-a="${i}" aria-label="Vida de ${esc(p.name)}">${p.life}</button><div class="nm">${esc(p.name)}<small>${p.out?'Fora da partida':p.team===me.team?'Sua dupla':'Mão '+p.hand.length}${p.poison?' · Veneno '+p.poison:''}</small></div>${zb(i,'cmd','Com.')}${zb(i,'gy','Cem.')}${zb(i,'ex','Exíl.')}</div>${field(i)}</section>`}).join('');
+function draw_(){if(!S)return;if(NET){S.view=NET.seat;S.cover=false}record();netCommit();const v=S.view,me=P(v),n=S.pl.length;
+ $('bar').innerHTML=`<b>Precontable</b><button data-do="undo" ${undo.length?'':'disabled'}>Desfazer</button>${NET?`<button data-do="chat">Conversa${ROOM?.unread?' (nova)':''}</button>${S.pl.some(p=>p.bot)?`<button data-do="pause" class="${S.hold?'on':''}">${S.hold?'Retomar bots':'Pausar bots'}</button>`:''}`:`<button data-do="pause" class="${paused?'on':''}">${paused?'Retomar bots':'Pausar bots'}</button>`}<button data-do="token">Criar ficha</button><button data-do="dice">Dados</button><button data-do="log">Registro</button><button data-do="help">Como jogar</button><button data-do="quit">Sair</button><span class="turn">${NET&&ROOM?.conn===false?'Sem conexão. ':''}Turno ${S.turn}: ${esc(P(S.act).name)}</span>`;
+ $('opps').innerHTML=[...Array(n-1)].map((_,k)=>(v+k+1)%n).map(i=>{const p=P(i);return`<section class="opp ${S.act===i?'act':''} ${p.out?'dead':''}" aria-label="${esc(p.name)}"><div class="head"><button class="life" data-do="life" data-a="${i}" aria-label="Vida de ${esc(p.name)}">${p.life}</button><div class="nm">${esc(p.name)}<small>${p.out?'Fora da partida':p.team===me.team?'Sua dupla':'Mão '+p.hand.length}${NET&&!p.bot&&!p.out&&!alive1(i)?' · caiu':''}${p.poison?' · Veneno '+p.poison:''}</small></div>${zb(i,'cmd','Com.')}${zb(i,'gy','Cem.')}${zb(i,'ex','Exíl.')}</div>${field(i)}</section>`}).join('');
  $('mine').className=S.act===v?'act':'';
  $('mine').innerHTML=`<div class="side"><div style="--cw:72px" data-z="${v}:cmd">${me.cmd.map(id=>cardH(id)).join('')}</div>${zb(v,'cmd','Comando')}${zb(v,'lib','Grimório')}${zb(v,'gy','Cemitério')}${zb(v,'ex','Exílio')}</div>${field(v)}`;
  const mx=Math.max(0,...Object.values(me.cd));
  $('me').innerHTML=`<div class="nm">${esc(me.name)}<small>Cmd. ${mx}/21${me.poison?' · Ven. '+me.poison:''}</small></div><button class="life" data-do="life" data-a="${v}" aria-label="Sua vida">${me.life}</button>`;
  const hide=S.cover;$('hand').style.setProperty('--n',me.hand.length||1);$('hand').dataset.z=v+':hand';
  $('hand').innerHTML=hide?'':me.hand.map(id=>cardH(id,{can:S.act===v&&!S.mull&&(is(C(id),'Land')?!me.landed:!!pay(v,id))})).join('');
- ctl();stack();$('zoom').hidden=true;LS.set('save',{S,db:used()});loop()}
+ ctl();stack();$('zoom').hidden=true;if(!NET)LS.set('save',{S,db:used()});loop()}
 const used=()=>{const o={};for(const id in S.cards){const k=S.cards[id].k;if(k&&DB[k])o[k]=DB[k]}return o};
 function ctl(){const v=S.view,my=S.act===v;let h='';const B=(d,t,g,a)=>`<button data-do="${d}" class="${g?'go':''}" data-a="${a??''}">${t}</button>`;
- if(S.over)h=`<p><strong>Vitória de ${esc(S.over)}!</strong></p>${B('quit','Nova partida',1)}`;
+ const nh=NET?netCtl(B):null;if(nh!=null)h=nh;else if(S.over)h=`<p><strong>Vitória de ${esc(S.over)}!</strong></p>${B('quit','Nova partida',1)}`;
  else if(S.cover)h=`<p>Passe o aparelho para <strong>${esc(P(v).name)}</strong>.</p>${B('uncover','Ver minha mão',1)}`;
  else if(S.mull)h=`<p>Mão inicial. ${P(v).mu?'Ao manter, ponha '+Math.max(0,P(v).mu-1)+' carta(s) no fundo.':'O primeiro mulligan é grátis.'}</p><div class="two">${B('mull','Mulligan')}${B('keep','Manter',1)}</div>`;
  else if(S.pend?.need.length)h=`<p>Você está sob ataque.</p>${B('block','Escolher bloqueios',1)}`;
  else if(S.stack.length&&!P(C(S.stack.at(-1)).by).bot)h=`<p>${esc(D(C(S.stack.at(-1))).n)} está na pilha.</p><div class="two">${B('counter','Anular')}${B('resolve','Resolver',1)}</div>`;
- else if(!my)h=`<p>${paused?'Bots pausados. Responda e retome.':esc(P(S.act).name)+' está jogando.'}</p>${B('pause',paused?'Retomar bots':'Pausar e responder',paused)}`;
+ else if(!my)h=`<p>${(NET?S.hold:paused)?'Bots pausados. Responda e retome.':esc(P(S.act).name)+' está jogando.'}</p>${B('pause',(NET?S.hold:paused)?'Retomar bots':'Pausar e responder',NET?S.hold:paused)}`;
  else if(S.ph===1){const f=foes(v);if(!f.includes(tgt))tgt=f[0];const k=Object.keys(S.att).length;h=`<p>Escolha o alvo e clique nas criaturas.</p><div class="two">${f.map(i=>B('tgt',esc(P(i).name),0,i).replace('class=""',i===tgt?'class="on"':'class=""')).join('')}</div>${k?B('attack','Atacar com '+k,1):B('next','Seguir sem atacar',1)}`}
  else h=`<p>${P(v).hand.length>7?'Mão com '+P(v).hand.length+' cartas: o limite é 7.':''}</p>${S.ph===0?B('next','Ir para o combate',1):''}${B('end','Encerrar turno',S.ph!==0)}`;
  $('ctl').innerHTML=`<div class="ph">${PH.map((p,i)=>`<span class="${S.ph===i?'on':''}">${['Princ. 1','Combate','Princ. 2','Final'][i]}</span>`).join('')}</div>${h}`}
@@ -372,34 +373,34 @@ function zone(i,z,top){i=+i;const p=P(i);if(z==='lib'&&top==null)return dlg(`<h2
  let ids=[...p[z]].reverse();if(top!=null)ids=ids.slice(0,+top);if(+top===999)ids.sort((a,b)=>D(C(a)).n.localeCompare(D(C(b)).n));
  dlg(`<h2>${esc(ZN[z][0].toUpperCase()+ZN[z].slice(1))} de ${esc(p.name)}</h2><p>${ids.length?'Clique numa carta para movê-la.'+(+top===999?' Embaralhe ao terminar.':''):'Nenhuma carta aqui.'}</p><div class="grid">${ids.map(id=>cardH(id,{still:1})).join('')}</div><div class="acts">${z==='lib'?`<button data-do="shuf" data-a="${i}">Embaralhar e fechar</button>`:''}${closeB}</div>`,`${i}:${z}${top!=null?':'+top:''}`)}
 function lifeD(i){const p=P(i);const r=(t,v,k)=>`<div class="line"><span>${t}</span><span class="num"><button data-do="num" data-a="${i}:${k}:-5">−5</button><button data-do="num" data-a="${i}:${k}:-1">−1</button><b>${v}</b><button data-do="num" data-a="${i}:${k}:1">+1</button><button data-do="num" data-a="${i}:${k}:5">+5</button></span></div>`;
- const cm=Object.values(S.cards).filter(c=>c.cmd&&c.o!==i);dlg(`<h2>${esc(p.name)}</h2><p>Dano de comandante também desconta da vida.</p>${r('Vida',p.life,'life')}${r('Veneno',p.poison,'poison')}${cm.map(c=>r('Dano de '+esc(D(c).n),p.cd[c.id]||0,c.id)).join('')}<div class="acts"><button data-do="concede" data-a="${i}">Tirar da partida</button>${closeB}</div>`)}
-function blockD(){const i=S.pend.need[0],inc=Object.keys(S.att).filter(a=>S.att[a]===i).map(C),mine=P(i).bf.map(C).filter(c=>is(c,'Creature')&&!c.tap);
+ const cm=Object.values(S.cards).filter(c=>c.cmd&&c.o!==i);dlg(`<h2>${esc(p.name)}</h2><p>Dano de comandante também desconta da vida.</p>${r('Vida',p.life,'life')}${r('Veneno',p.poison,'poison')}${cm.map(c=>r('Dano de '+esc(D(c).n),p.cd[c.id]||0,c.id)).join('')}<div class="acts">${NET&&i!==NET.seat&&alive1(i)?'':`<button data-do="concede" data-a="${i}">${NET&&i===NET.seat?'Desistir da partida':'Tirar da partida'}</button>`}${closeB}</div>`)}
+function blockD(){const i=NET?NET.seat:S.pend.need[0],inc=Object.keys(S.att).filter(a=>S.att[a]===i).map(C),mine=P(i).bf.map(C).filter(c=>is(c,'Creature')&&!c.tap);
  const tot=inc.reduce((s,a)=>s+pow(a),0);dlg(`<h2>${esc(P(i).name)}, escolha os bloqueios</h2><p>${tot} de dano a caminho. Sua vida: ${P(i).life}.</p><div class="grid">${inc.map(c=>cardH(c.id,{bf:1,still:1})).join('')}</div>${mine.map(b=>`<div class="line"><span>${esc(D(b).n)} ${pow(b)}/${tou(b)}</span><select data-b="${b.id}" aria-label="Bloqueio de ${esc(D(b).n)}"><option value="">Não bloqueia</option>${inc.filter(a=>canBlock(b,a)).map(a=>`<option value="${a.id}">Bloqueia ${esc(D(a).n)} ${pow(a)}/${tou(a)}</option>`).join('')}</select></div>`).join('')||'<p>Você não tem criaturas desviradas para bloquear.</p>'}<div class="acts"><button class="go" data-do="blocked">Confirmar</button><button data-do="close">Olhar a mesa</button></div>`)}
 const sameNum=e=>e.split(':');
-const DO={undo(){if(!undo.length)return;S=JSON.parse(undo.pop());$('toast').hidden=true;draw_()},pause(){paused=!paused;draw_()},
+const DO={undo(){if(!undo.length)return;S=JSON.parse(undo.pop());$('toast').hidden=true;draw_()},pause(){if(NET)return act(()=>{S.hold=S.hold?null:P(S.view).name});paused=!paused;draw_()},
  log(){dlg(`<h2>Registro</h2><div id="logbox">${esc([...S.log].reverse().join('\n'))}</div><div class="acts">${closeB}</div>`)},
  help(){dlg(`<h2>Como jogar</h2><p><strong>Mão:</strong> clique para jogar. O custo é pago virando seus terrenos.<br><strong>Campo:</strong> clique para virar ou desvirar.<br><strong>Menu da carta:</strong> botão direito, ou segure no celular. Tem marcadores, dano, cópia e mover de zona.<br><strong>Arrastar:</strong> leve a carta para qualquer zona.<br><strong>Vida:</strong> clique no número para mudar vida, veneno e dano de comandante.</p><p><strong>Automático:</strong> desvirar, comprar, pagar mana, combate, dano de comandante e eliminação.<br><strong>Manual:</strong> o texto das cartas. Se ela diz “compre duas cartas” ou “destrua a criatura alvo”, você aplica.<br><strong>Bots:</strong> baixam terrenos e permanentes, atacam, bloqueiam e usam mágicas simples de remoção, dano e compra. Não usam auras, habilidades nem respostas no seu turno.</p><div class="acts">${closeB}</div>`)},
  dice(){const a=1+Math.random()*6|0,b=1+Math.random()*20|0,c=Math.random()<.5?'cara':'coroa';say(`Dados: d6 ${a}, d20 ${b}, moeda ${c}`);toast(`d6: ${a}   d20: ${b}   moeda: ${c}`)},
  token(){dlg(`<h2>Criar ficha</h2><div class="opts"><label>Nome<input id="tn" value="Soldado"></label><label>Poder/resistência<input id="tp" value="1/1"></label><label>Quantidade<input id="tq" type="number" min="1" max="50" value="1"></label><label>Habilidade<select id="tk"><option value="">Nenhuma</option><option value="Flying">Voar</option><option value="Lifelink">Vínculo com a vida</option><option value="Deathtouch">Toque mortífero</option><option value="Trample">Atropelar</option><option value="Haste">Ímpeto</option></select></label></div><div class="acts"><button class="go" data-do="mktoken">Criar</button>${closeB}</div>`)},
  mktoken(){const p=$('tp').value.trim(),n=$('tn').value.trim()||'Ficha',q=Math.min(50,Math.max(1,+$('tq').value||1)),k=$('tk').value,cre=/^\d+\/\d+$/.test(p);act(()=>{for(let i=0;i<q;i++)P(S.view).bf.push(add('',S.view,{tok:true,sick:true,d:{n,t:cre?'Token Creature':'Token Artifact',m:'',v:0,p:cre?p:'',kw:k?[k]:[],pr:'',x:k}}));say(`${P(S.view).name} criou ${q} ficha(s) ${n}`)});$('dlg').close()},
- quit(){clearTimeout(timer);S&&LS.set('save',S.over?null:{S,db:used()});$('game').hidden=true;$('stack').hidden=true;$('toast').hidden=true;$('zoom').hidden=true;go(S?.over?'mesa':'inicio');$('resume').hidden=!LS.get('save')},
+ quit(){clearTimeout(timer);if(NET){$('game').hidden=true;$('stack').hidden=true;$('toast').hidden=true;$('zoom').hidden=true;return go('online')}S&&LS.set('save',S.over?null:{S,db:used()});$('game').hidden=true;$('stack').hidden=true;$('toast').hidden=true;$('zoom').hidden=true;go(S?.over?'mesa':'inicio');$('resume').hidden=!LS.get('save')},
  zone(a){zone(...a.split(':'))},top(a){const[i,n]=a.split(':');zone(i,'lib',n)},draw(a){act(()=>draw(+a));zone(a,'lib')},mill(a){act(()=>{const id=P(a).lib.at(-1);if(id)move(id,+a,'gy');else return false});zone(a,'lib')},shuf(a){act(()=>{shuffle(P(a).lib);say(P(a).name+' embaralhou')});$('dlg').close()},
  life(a){lifeD(+a)},num(a){const[i,k,n]=a.split(':');act(()=>{const p=P(i);if(k==='life')p.life+=+n;else if(k==='poison')p.poison=Math.max(0,p.poison+ +n);else{const o=p.cd[k]||0,v=Math.max(0,o+ +n);p.cd[k]=v;p.life-=v-o}});lifeD(+i)},
  concede(a){act(()=>{lose(+a,'concedeu');if(!S.over){if(S.pend){S.pend.need=S.pend.need.filter(i=>i!==+a);if(!S.pend.need.length)nextBlock()}if(S.act===+a)endTurn()}});$('dlg').close()},close(){$('dlg').close()},
  uncover(){S.cover=false;draw_();if(S.pend?.need.length)blockD()},
  mull(){act(()=>{const p=P(S.view);p.mu=(p.mu||0)+1;for(const id of[...p.hand])move(id,S.view,'lib');shuffle(p.lib);draw(S.view,7)})},
- keep(){const p=P(S.view),need=7-Math.max(0,(p.mu||0)-1);if(p.hand.length>need)return toast(`Ponha ${p.hand.length-need} carta(s) no fundo do grimório: botão direito na carta.`);act(()=>{const nx=S.pl.findIndex((q,i)=>i>S.view&&!q.bot);if(nx>0){S.view=nx;S.cover=true}else{S.mull=false;S.act=S.first;S.turn=0;begin(S.first)}})},
+ keep(){const p=P(S.view),need=7-Math.max(0,(p.mu||0)-1);if(p.hand.length>need)return toast(`Ponha ${p.hand.length-need} carta(s) no fundo do grimório: botão direito na carta.`);if(NET)return act(()=>{p.kept=true;if(S.pl.every(q=>q.bot||q.kept))deal()});act(()=>{const nx=S.pl.findIndex((q,i)=>i>S.view&&!q.bot);if(nx>0){S.view=nx;S.cover=true}else{S.mull=false;S.act=S.first;S.turn=0;begin(S.first)}})},
  resolve(){act(resolve)},counter(){act(()=>{const id=S.stack.at(-1);if(!id)return false;say(D(C(id)).n+' foi anulada');move(id,C(id).o,'gy')})},
  next(){act(()=>{S.ph++})},end(){if(P(S.view).hand.length>7&&!force7){force7=true;return toast('Descarte até ficar com 7 cartas. Sem limite de mão? Encerre de novo.')}act(endTurn)},
  tgt(a){tgt=+a;draw_()},attack(){act(declare)},block(){blockD()},
- blocked(){const m={};document.querySelectorAll('[data-b]').forEach(s=>{if(s.value)m[s.dataset.b]=s.value});act(()=>{Object.assign(S.pend.bl,m);S.pend.need.shift();nextBlock()});$('dlg').close();if(S.pend?.need.length&&!S.cover)blockD()}};
+ blocked(){const m={};document.querySelectorAll('[data-b]').forEach(s=>{if(s.value)m[s.dataset.b]=s.value});act(()=>{Object.assign(S.pend.bl,m);if(!S.pend)return false;S.pend.need=NET?S.pend.need.filter(x=>x!==NET.seat):S.pend.need.slice(1);nextBlock()});$('dlg').close();if(S.pend?.need.length&&!S.cover&&!NET)blockD()}};
 function tapCard(id,e){if(!S||S.over)return;const w=where(id),c=C(id);if(!w||S.mull)return menu(id,e.clientX||200,e.clientY||200);const v=S.view;
  if($('dlg').open)return S.pend?null:menu(id,e.clientX,e.clientY);if(w[0]<0)return;
  if(w[1]==='bf'){if(w[0]===v&&S.act===v&&S.ph===1&&is(c,'Creature')&&!S.stack.length){if(S.att[id]!=null)return act(()=>{delete S.att[id]});if(c.tap||!haste(c))return toast(c.tap?'Essa criatura está virada.':'Ela entrou neste turno e só ataca no próximo.');return act(()=>{S.att[id]=tgt})}
   return w[0]===v?act(()=>{c.tap=!c.tap}):menu(id,e.clientX,e.clientY)}
  if(w[0]===v&&(w[1]==='hand'||w[1]==='cmd')){if(S.act!==v&&!/Instant/.test(D(c).t)&&!has(c,'Flash'))return toast('Espere o seu turno para jogar essa carta.');act(()=>cast(v,id))}}
 let held=false,hold;
-document.addEventListener('click',e=>{if(held){held=false;return}const b=e.target.closest('[data-do]');if(b){if(!$('menu').hidden)closeMenu();DO[b.dataset.do](b.dataset.a);return}
+document.addEventListener('click',e=>{if(held){held=false;return}const b=e.target.closest('[data-do]');if(b){if(b.tagName==='A')e.preventDefault();if(!$('menu').hidden)closeMenu();DO[b.dataset.do](b.dataset.a);return}
  const c=e.target.closest('.card');if(!$('menu').hidden&&!e.target.closest('#menu')){closeMenu();return}if(c&&!e.target.closest('#menu'))tapCard(c.dataset.id,e)});
 document.addEventListener('contextmenu',e=>{const c=e.target.closest('.card');if(c&&S){e.preventDefault();if(!S.pend||!$('dlg').open)menu(c.dataset.id,e.clientX,e.clientY)}});
 document.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');held=false;clearTimeout(hold);if(c&&e.pointerType==='touch')hold=setTimeout(()=>{held=true;menu(c.dataset.id,e.clientX,e.clientY)},480)});
@@ -414,7 +415,7 @@ document.addEventListener('drop',e=>{const z=e.target.closest?.('[data-z]');clr(
  if(k==='bf'&&(w[1]==='hand'||w[1]==='cmd')&&+i===S.view&&S.act===S.view&&!S.mull)act(()=>cast(+i,id));else act(()=>{move(id,+i,k)})});
 
 /* ---------- site ---------- */
-const PG=[['inicio','Início'],['mesa','Nova partida'],['decks','Decks'],['torneio','Torneio'],['contador','Contador de vida'],['historico','Histórico']];
+const PG=[['inicio','Início'],['mesa','Contra bots'],['online','Jogar online'],['decks','Decks'],['torneio','Torneio'],['contador','Contador de vida'],['historico','Histórico'],['conta','Conta']];
 let ART=LS.get('art',{}),artP=null;
 const dname=k=>k==='own'?'Lista colada':(k||'').replace(/^[pm]:/,'');
 const artOf=n=>ART[key(n||'')]?.a||DB[key(n||'')]?.i?.replace('/normal/','/art_crop/')||'';
@@ -426,8 +427,9 @@ function arts(){return artP??=(async()=>{const need=[...new Set(PD.flatMap(d=>d[
   if(i+75<need.length)await new Promise(r=>setTimeout(r,600))}
  if(need.length)$('warn').hidden=true;LS.set('art',ART);if(cur==='decks')deckGrid();else if(cur==='inicio')PAGE.inicio();else if(cur==='mesa')seats()})()}
 let cur='',fcol=new Set(),ft='',fy='';
-function go(p){cur=p;$('toast').hidden=true;for(const[x]of PG){const e=x==='mesa'?$('setup'):$('p-'+x);e.hidden=x!==p}$('top').hidden=$('foot').hidden=false;
- $('top').innerHTML='<b>Precontable</b>'+PG.map(([k,t])=>`<button data-do="go" data-a="${k}" ${k===p?'aria-current="page"':''}>${t}</button>`).join('');if(p==='mesa'){seats();$('resume').hidden=!LS.get('save')}else PAGE[p]();scrollTo(0,0);arts()}
+function topBar(){const p=cur;$('top').innerHTML='<b>Precontable</b>'+PG.map(([k,t])=>`<button data-do="go" data-a="${k}" ${k===p?'aria-current="page"':''}>${k==='conta'&&NICK?esc(NICK):t}</button>`).join('');}
+function go(p){if(p!=='online'&&p!=='mesa'&&!$('game').hidden)$('game').hidden=true;cur=p;$('toast').hidden=true;for(const[x]of PG){const e=x==='mesa'?$('setup'):$('p-'+x);e.hidden=x!==p}$('top').hidden=$('foot').hidden=false;
+ topBar();if(p==='mesa'){seats();$('resume').hidden=!LS.get('save')}else PAGE[p]();scrollTo(0,0);arts()}
 const cardS=(x,y,a,c,w=34)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="${-w/2}" y="${-w*.7}" width="${w}" height="${w*1.4}" rx="4" fill="#f6ead9"/><rect x="${-w/2+4}" y="${-w*.7+4}" width="${w-8}" height="${w*.62}" rx="2" fill="${c}"/><path d="M${-w/2+5} ${w*.12}h${w-10}M${-w/2+5} ${w*.3}h${w-10}M${-w/2+5} ${w*.48}h${w*.45}" stroke="#1d081255" stroke-width="2.5"/></g>`;
 const SEAT=['#4a1830','#ff8a5c','#f0c34e','#3f6fb5'];
 const HERO=`<svg viewBox="0 0 620 430" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mesa vista de cima com quatro jogadores">
@@ -442,7 +444,7 @@ function deckGrid(){const q=ft.toLowerCase();const l=PD.filter(d=>(!fy||d[1]===f
 const stats=()=>{const h=LS.get('hist',[]);const me=h.filter(g=>g.p.some(p=>!p.b));return{h,n:me.length,w:me.filter(g=>g.p.some(p=>!p.b&&p.w)).length}};
 const PAGE={
 inicio(){const{h,n,w}=stats(),l=h[0],m=l?.p.find(p=>!p.b)||l?.p[0],sv=LS.get('save');const dk=m?.k||'p:Federation Fleet',c=m?.c||precon(dk).cmd[0];const lc=DB[key(c)]?.n||precon(dk)?.cmd[0]||c;
- $('p-inicio').innerHTML=`<section class="hero"><div><h1>Commander para quatro, na sua tela</h1><p>${PD.length} precons oficiais, bots para completar a mesa e duplas 2x2 para treinar.</p><button data-do="go" data-a="mesa">Nova partida</button>${sv?'<button class="alt" data-do="cont">Continuar partida</button>':'<button class="alt" data-do="go" data-a="decks">Ver decks</button>'}</div>${HERO}</section>
+ $('p-inicio').innerHTML=`<section class="hero"><div><h1>Commander para quatro, na sua tela</h1><p>Chame os amigos para uma sala online ou treine contra bots. São ${PD.length} precons oficiais.</p><button data-do="go" data-a="mesa">Jogar contra bots</button><button data-do="go" data-a="online">Jogar com amigos</button>${sv?'<button class="alt" data-do="cont">Continuar partida</button>':'<button class="alt" data-do="go" data-a="decks">Ver decks</button>'}</div>${HERO}</section>
  <div class="duo2"><section class="last">${img(artOf(c))}<div><span>${l?(m.w?'Última partida: vitória':'Última partida: derrota')+' no turno '+l.t:'Sugestão para começar'}</span><strong>${esc(dname(dk))}</strong><p style="margin:2px 0 12px">${esc(lc)}</p><button class="go" data-do="again" data-a="${esc(dk)}">${l?'Jogar de novo':'Jogar com este deck'}</button></div></section>
  <section class="stat"><span>${n?'Vitórias na sua mesa':'Suas vitórias aparecem aqui'}</span><span class="big">${w}<span style="font-size:24px"> de ${n}</span></span><button data-do="go" data-a="historico">Ver histórico</button></section></div>
  <h2>Precons mais recentes</h2><div class="decks">${PD.slice(0,8).map(deckCard).join('')}</div>`},
@@ -488,6 +490,127 @@ Object.assign(DO,{go(p){go(p)},async retry(){$('warn').hidden=true;await arts();
  tend(){const old=LS.get('tor');LS.set('tor',null);PAGE.torneio();toast('Torneio encerrado.',['Desfazer',()=>{LS.set('tor',old);PAGE.torneio()}])}});
 function deckForm(n,t){dlg(`<h2>${n?'Editar deck':'Importar lista'}</h2><p>Uma carta por linha, com o nome em inglês. Ponha o comandante embaixo da linha "Commander".</p><label>Nome do deck<input id="mdn" maxlength="60" value="${esc(n)}"></label><br><label>Lista<textarea id="mdt" rows="14" placeholder="Commander&#10;1 Shorikai, Genesis Engine&#10;&#10;Deck&#10;1 Sol Ring">${esc(t)}</textarea></label><p id="mde" role="alert"></p><div class="acts"><button class="go" data-do="savedeck">Salvar deck</button>${closeB}</div>`)}
 
+/* ---------- online: contas, salas e partida ao vivo (Firebase) ---------- */
+const FBV='13.5.1',CFG={apiKey:'AIzaSyDZNJKgc86zz1pcNBOM_ybn2gaNkc2VJIg',authDomain:'precontable.firebaseapp.com',databaseURL:'https://precontable-default-rtdb.firebaseio.com',projectId:'precontable',storageBucket:'precontable.firebasestorage.app',messagingSenderId:'1076639655687',appId:'1:1076639655687:web:eb87b769737b892e6ac7a2'};
+let FB=null,fbP=null,USER=null,NICK='',authReady=false;
+let ROOM=null; /* sala aberta: {code,meta,seats,on,chat,off:[]} */
+let NET=null;  /* partida ao vivo: {code,seat,m:{},v} */
+const cloud={};
+function fb(){return fbP??=(async()=>{const b=`https://www.gstatic.com/firebasejs/${FBV}/firebase-`;const[a,u,d]=await Promise.all(['app','auth','database'].map(x=>import(b+x+'.js')));const app=a.initializeApp(CFG);const auth=u.getAuth(app),db=d.getDatabase(app);if(window.__emu)window.__emu(u,auth,d,db);auth.languageCode='pt-BR';FB={...u,...d,auth,db};
+ await new Promise(ok=>u.onAuthStateChanged(auth,async x=>{USER=x;NICK='';if(x){try{await cloudIn()}catch(e){console.error(e);toast('Entrei na conta, mas não consegui ler seus dados. Recarregue a página.')}}else if(ROOM)roomLeave(true);authReady=true;LS.set('acct',!!x);ok();if(['conta','online'].includes(cur)&&$('game').hidden)go(cur);else topBar()}));return FB})().catch(e=>{fbP=null;throw e})}
+const R=p=>FB.ref(FB.db,p);
+const netErr=e=>{const c=e?.code||e?.message||'';console.error(e);return/network|fetch|import/i.test(c)?'Sem conexão com o servidor. Confira a internet e tente de novo.':/popup-closed|cancelled/.test(c)?'Entrada cancelada.':/popup-blocked/.test(c)?'O navegador bloqueou a janela do Google. Libere pop-ups para este site.':/invalid-credential|wrong-password|user-not-found/.test(c)?'E-mail ou senha incorretos.':/email-already/.test(c)?'Esse e-mail já tem conta. Use Entrar.':/weak-password/.test(c)?'A senha precisa ter pelo menos 6 caracteres.':/invalid-email/.test(c)?'Esse e-mail não parece válido.':/too-many/.test(c)?'Muitas tentativas. Espere alguns minutos.':/permission/i.test(c)?'O servidor não permitiu essa ação.':'Algo deu errado. Tente de novo.'};
+
+/* decks e histórico na conta */
+async function cloudIn(){const s=(await FB.get(R('users/'+USER.uid))).val()||{};NICK=s.nick||'';const j=x=>{try{return JSON.parse(x||'[]')}catch{return[]}};
+ const mine=j(s.mine),lm=LS.get('mine',[]),h=j(s.hist),lh=LS.get('hist',[]);for(const d of lm)if(!mine.some(x=>x.name===d.name))mine.push(d);const ds=new Set(h.map(x=>x.d));for(const g of lh)if(!ds.has(g.d))h.push(g);h.sort((a,b)=>b.d-a.d);
+ cloud.mute=true;LS.set('mine',mine);LS.set('hist',h.slice(0,200));cloud.mute=false;if(lm.length||lh.length)await cloudOut()}
+async function cloudOut(){if(!USER)return;clearTimeout(cloud.t);await FB.update(R('users/'+USER.uid),{mine:JSON.stringify(LS.get('mine',[])),hist:JSON.stringify(LS.get('hist',[]))})}
+{const set=LS.set;LS.set=(k,v)=>{set(k,v);if((k==='mine'||k==='hist')&&USER&&!cloud.mute){clearTimeout(cloud.t);cloud.t=setTimeout(()=>cloudOut().catch(e=>toast(netErr(e))),800)}}}
+
+/* páginas */
+const wait=t=>`<h1>${t}</h1><p class="sub" role="status">Conectando.</p>`;
+async function need(id,t){if(FB&&authReady)return true;$(id).innerHTML=wait(t);try{await fb();return cur===id.slice(2)}catch(e){$(id).innerHTML=`<h1>${t}</h1><div class="box"><p>${netErr(e)}</p><button data-do="go" data-a="${id.slice(2)}">Tentar de novo</button></div>`;return false}}
+const loginBox=t=>`<div class="duo2"><section class="box"><h2 style="margin-top:0">Entrar com o Google</h2><p>${t}</p><button class="go" data-do="gin">Entrar com o Google</button></section><section class="box"><h2 style="margin-top:0">Ou com e-mail</h2><form id="mf"><label>E-mail<input id="em" type="email" autocomplete="email" required></label><br><label>Senha<input id="pw" type="password" autocomplete="current-password" minlength="6" required></label><p id="merr" role="alert"></p><div class="acts"><button class="go" type="submit" value="in">Entrar</button><button type="submit" value="up">Criar conta</button><button type="button" data-do="forgot">Esqueci a senha</button></div></form></section></div><p class="sub" style="margin-top:16px">Ao entrar você concorda com a <a href="#" data-do="priv">política de privacidade</a>.</p>`;
+const nickBox=()=>`<div class="box"><h2 style="margin-top:0">Como quer ser chamado?</h2><p>Os outros jogadores veem este apelido, nunca o seu e-mail.</p><label>Apelido<input id="nk" maxlength="20" value="${esc(NICK||(USER.displayName||'').split(' ')[0].slice(0,20))}"></label><div class="acts"><button class="go" data-do="savenick">Salvar apelido</button></div></div>`;
+PAGE.conta=async()=>{if(!await need('p-conta','Conta'))return;const p=$('p-conta');if(!USER)return void(p.innerHTML=`<h1>Entre para jogar online</h1>${loginBox('É o jeito mais rápido. Serve para entrar e para criar a conta.')}`);
+ p.innerHTML=`<h1>${NICK?'Olá, '+esc(NICK):'Quase lá'}</h1><p class="sub">Conectado como ${esc(USER.email||'sua conta Google')}. Seus decks e o histórico ficam guardados na conta.</p>${nickBox()}<div class="acts"><button data-do="go" data-a="online">Jogar online</button><button data-do="logout">Sair da conta</button><button data-do="priv">Privacidade</button><button data-do="delask">Apagar minha conta</button></div>`};
+PAGE.online=async()=>{if(!await need('p-online','Jogar online'))return;const p=$('p-online');if(!USER)return void(p.innerHTML=`<h1>Jogue com seus amigos</h1><p class="sub">Crie uma sala, mande o link no WhatsApp e cada um entra com o próprio deck. Bots completam os lugares vazios.</p>${loginBox('A conta guarda seus decks e mostra seu apelido na mesa.')}`);
+ if(!NICK)return void(p.innerHTML=`<h1>Quase lá</h1>${nickBox()}`);
+ if(ROOM?.meta)return roomDraw();
+ const h=location.hash.match(/^#sala-([A-Z2-9]{5})$/i);if(h&&!ROOM){history.replaceState(null,'',location.pathname+location.search);return roomEnter(h[1].toUpperCase())}
+ const last=LS.get('room');
+ p.innerHTML=`<h1>Jogar online</h1><p class="sub">Até quatro pessoas, cada uma no seu aparelho.</p>${last?`<div class="box" style="margin-bottom:16px"><strong>Você estava na sala ${esc(last)}.</strong><div class="acts"><button class="go" data-do="rejoin" data-a="${esc(last)}">Voltar para ela</button></div></div>`:''}
+ <div class="duo2"><section class="box"><h2 style="margin-top:0">Criar sala</h2><div class="opts"><label>Formato<select id="om"><option value="ffa">Todos contra todos</option><option value="duo">Duplas 2x2</option></select></label><label>Lugares<select id="oc"><option>4</option><option>3</option><option>2</option></select></label><label>Vida inicial<input id="ol" type="number" min="1" max="200" value="40"></label><label>Quem pode entrar<select id="oo"><option value="">Só com o código</option><option value="1">Qualquer jogador</option></select></label></div><button class="go" data-do="mkroom">Criar sala</button></section>
+ <section class="box"><h2 style="margin-top:0">Entrar com código</h2><label>Código da sala<input id="oj" maxlength="5" autocapitalize="characters" autocomplete="off"></label><div class="acts"><button class="go" data-do="joincode">Entrar</button></div></section></div>
+ <h2>Salas abertas</h2><div id="olist" role="status">Procurando salas.</div>`;
+ try{const s=(await FB.get(FB.query(R('lobby'),FB.orderByChild('at'),FB.limitToLast(30)))).val()||{};const l=Object.entries(s).filter(([,x])=>x.free>0&&Date.now()-x.at<3*36e5).sort((a,b)=>b[1].at-a[1].at);if($('olist'))$('olist').innerHTML=l.length?l.map(([c,x])=>`<div class="mt"><strong>Sala de ${esc(x.nick)}</strong><span>${x.mode==='duo'?'Duplas 2x2':'Todos contra todos'}, ${+x.free} ${x.free==1?'lugar':'lugares'}</span><span><button class="go" data-do="join" data-a="${esc(c)}">Entrar</button></span></div>`).join(''):'<p class="sub">Nenhuma sala aberta agora. Crie a primeira.</p>'}catch(e){if($('olist'))$('olist').textContent=netErr(e)}};
+
+/* sala de espera */
+const myKey=()=>LS.get('odeck','p:Federation Fleet');
+function deckPack(k){const l=precon(k)||precon('p:Federation Fleet');const c=new Map();l.list.forEach(n=>c.set(n,(c.get(n)||0)+1));return{deck:(precon(k)?k:'p:Federation Fleet').slice(0,80),list:JSON.stringify({c:l.cmd,l:[...c]})}}
+const unpack=s=>{const x=JSON.parse(s.list);return{cmd:x.c.slice(0,2).map(String),list:x.l.flatMap(([n,q])=>Array(Math.min(99,Math.max(1,+q||1))).fill(String(n))).slice(0,250)}};
+const seatOf=u=>[0,1,2,3].find(i=>ROOM.seats?.[i]?.uid===u);
+const isHost=()=>ROOM?.meta?.host===USER?.uid;
+const code5=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(5));return[...r].map(x=>a[x%a.length]).join('')};
+async function roomEnter(code,asSeat=true){if(ROOM)roomLeave(false);ROOM={code,meta:null,seats:{},on:{},chat:[],off:[],ready:0};const my=ROOM;$('p-online').innerHTML=wait('Sala '+esc(code));
+ try{const meta=(await FB.get(R(`rooms/${code}/meta`))).val();if(ROOM!==my)return;if(!meta){ROOM=null;if(LS.get('room')===code)LS.set('room',null);toast('Essa sala não existe mais. Confira o código.');return go('online')}
+  ROOM.meta=meta;ROOM.seats=(await FB.get(R(`rooms/${code}/seats`))).val()||{};
+  if(seatOf(USER.uid)==null&&asSeat){if(meta.status!=='lobby'){ROOM=null;toast('Essa partida já começou.');return go('online')}
+   let ok=false;for(let i=0;i<meta.count&&!ok;i++){if(ROOM.seats[i])continue;try{await FB.set(R(`rooms/${code}/seats/${i}`),{uid:USER.uid,nick:NICK,...deckPack(myKey())});ok=true}catch(e){}}
+   if(!ok){ROOM=null;toast('A sala está cheia.');return go('online')}}
+ }catch(e){ROOM=null;toast(netErr(e));return go('online')}
+ LS.set('room',code);const sub=(p,f)=>ROOM.off.push(FB.onValue(R(`rooms/${code}/${p}`),s=>{if(ROOM===my)f(s.val())},e=>console.error(p,e)));
+ const on=R(`rooms/${code}/on/${USER.uid}`);ROOM.off.push(FB.onValue(R('.info/connected'),s=>{if(ROOM!==my)return;my.conn=!!s.val();if(s.val()){FB.onDisconnect(on).remove();FB.set(on,true).catch(()=>{})}if(NET)draw_()}));
+ sub('meta',m=>{if(!m){const h=isHost();roomLeave(false);LS.set('room',null);if(!h){toast('O anfitrião fechou a sala.');if(!$('game').hidden||cur==='online')go('online')}return}ROOM.meta=m;roomTick()});
+ sub('seats',s=>{ROOM.seats=s||{};if(ROOM.meta&&seatOf(USER.uid)==null){roomLeave(false);LS.set('room',null);toast('Você saiu da sala.');if(cur==='online')go('online');return}roomTick()});
+ sub('on',o=>{ROOM.on=o||{};roomTick();if(NET)draw_()});
+ ROOM.off.push(FB.onValue(FB.query(R(`rooms/${code}/chat`),FB.limitToLast(60)),s=>{if(ROOM!==my)return;const l=Object.values(s.val()||{});const n=l.length>my.chat.length&&my.chat.length?l.at(-1):null;my.chat=l;if(n&&n.u!==USER.uid&&!$('chatl')){toast(`${n.n}: ${n.t}`);my.unread=true;if(NET)ctlBar()}chatDraw()},e=>console.error('chat',e)))}
+function ctlBar(){draw_()}
+async function lobbyOut(){if(!ROOM||!isHost())return;const{code,meta,seats}=ROOM;const free=[...Array(meta.count).keys()].filter(i=>!seats[i]).length;const r=R('lobby/'+code);const want=meta.open&&meta.status==='lobby';const k=want?free+'':'x';if(ROOM.lk===k)return;ROOM.lk=k;try{if(want){FB.onDisconnect(r).remove();await FB.set(r,{uid:USER.uid,nick:NICK,mode:meta.mode,free,at:FB.serverTimestamp()})}else if(meta.open)await FB.remove(r)}catch(e){console.error(e)}}
+function roomTick(){if(!ROOM?.meta)return;lobbyOut();if(ROOM.meta.status==='play'){if(!NET&&!ROOM.entering)netEnter()}else{if(NET){netStop();if(!$('game').hidden){$('game').hidden=true;$('stack').hidden=true;go('online')}}if(cur==='online'&&$('game').hidden)roomDraw()}}
+const deckOpts=k=>`${LS.get('mine',[]).length?`<optgroup label="Meus decks">${LS.get('mine',[]).map(m=>`<option value="${esc('m:'+m.name)}" ${'m:'+m.name===k?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`:''}${[...new Set(PD.map(d=>d[1]))].map(y=>`<optgroup label="Precons de ${y}">${PD.filter(d=>d[1]===y).map(d=>`<option value="${esc('p:'+d[0])}" ${'p:'+d[0]===k?'selected':''}>${esc(d[0])}</option>`).join('')}</optgroup>`).join('')}`;
+function roomDraw(){if(cur!=='online'||!$('game').hidden)return;const{code,meta,seats,on}=ROOM,h=isHost(),url=location.origin+location.pathname+'#sala-'+code,full=[...Array(meta.count).keys()].every(i=>seats[i]);const had=document.activeElement?.id,val=$('cht')?.value||'';
+ if(meta.status==='play')return void($('p-online').innerHTML=`<h1>Sala ${esc(code)}</h1><div class="box"><p>A partida está em andamento.</p><div class="acts"><button class="go" data-do="back">Voltar à mesa</button><button data-do="leave">Sair da sala</button></div></div>`);
+ $('p-online').innerHTML=`<h1>Sala ${esc(code)}</h1><p class="sub">${meta.mode==='duo'?'Duplas 2x2: lugares 1 e 3 contra 2 e 4':'Todos contra todos'}, ${+meta.life} de vida. ${meta.open?'Aberta a qualquer jogador.':'Só entra quem tem o código ou o link.'}</p>
+ <div class="acts" style="margin:0 0 16px"><a class="btn" href="https://wa.me/?text=${encodeURIComponent('Bora jogar Commander no Precontable? Sala '+code+': '+url)}" target="_blank" rel="noopener">Chamar no WhatsApp</a><button data-do="copylink" data-a="${esc(url)}">Copiar link</button><button data-do="leave">${h?'Fechar sala':'Sair da sala'}</button></div>
+ <div class="seats">${[...Array(meta.count).keys()].map(i=>{const s=seats[i];if(!s)return`<section class="seat"><strong>Lugar ${i+1}</strong><span>Esperando jogador.</span>${h?`<button data-do="addbot" data-a="${i}">Pôr um bot</button>`:''}</section>`;const me=s.uid===USER.uid;let c=[];try{c=unpack(s).cmd}catch{}const a=artOf(c[0]);return`<section class="seat"><strong>${esc(s.nick)}${me?' (você)':''}</strong><span>${s.bot?'Bot':s.uid===meta.host?'Anfitrião':on[s.uid]?'Conectado':'Caiu da sala'}</span><div class="cm"><figure>${img(a)}<figcaption>${esc(dname(s.deck))}</figcaption></figure></div>${me?`<label>Seu deck<select id="odk">${deckOpts(s.deck)}</select></label>`:s.bot&&h?`<button data-do="delseat" data-a="${i}">Tirar o bot</button>`:h?`<button data-do="delseat" data-a="${i}">Remover da sala</button>`:''}</section>`}).join('')}</div>
+ <div class="start">${h?`<button class="go" id="ostart" data-do="ostart" ${full?'':'disabled'}>Começar partida</button><span id="omsg" role="status">${full?'':'Complete os lugares com amigos ou bots.'}</span>`:`<span role="status">${full?'Tudo pronto. O anfitrião começa a partida.':'Esperando os outros jogadores.'}</span>`}</div>
+ <h2>Conversa</h2><div class="box"><div id="chatl" class="chat"></div>${chatForm()}</div>`;chatDraw();if(had==='cht'){$('cht').value=val;$('cht').focus()}}
+const chatForm=()=>`<form id="chf" class="num"><input id="cht" maxlength="300" placeholder="Escreva para a sala" aria-label="Mensagem" autocomplete="off"><button class="go">Enviar</button></form>`;
+function chatDraw(){const c=$('chatl');if(!c||!ROOM)return;c.innerHTML=ROOM.chat.map(m=>`<p><strong>${esc(m.n)}:</strong> ${esc(m.t)}</p>`).join('')||'<p>Nenhuma mensagem ainda.</p>';c.scrollTop=c.scrollHeight}
+function roomLeave(keep){if(!ROOM)return;const r=ROOM;netStop();r.off.forEach(f=>f());if(USER)FB.remove(R(`rooms/${r.code}/on/${USER.uid}`)).catch(()=>{});ROOM=null;if(!keep)return}
+
+/* partida: cada ação vira só o que mudou, com número de versão para evitar conflito */
+const ZK=Object.keys(ZN);
+function enc(s){const m={};for(const id in s.cards)m['c_'+id]=JSON.stringify(s.cards[id]);s.pl.forEach((p,i)=>{const x={...p};for(const z of ZK){m[`p${i}_${z}`]=JSON.stringify(p[z]);delete x[z]}m[`p${i}_x`]=JSON.stringify(x)});const{cards,pl,log,view,cover,rec,...g}=s;m.g=JSON.stringify(g);m.log=JSON.stringify(log.slice(-40));return m}
+function dec(m){const s=JSON.parse(m.g);s.cards={};s.pl=[];for(const k in m)if(k.startsWith('c_'))s.cards[k.slice(2)]=JSON.parse(m[k]);for(let i=0;m[`p${i}_x`];i++){const p=JSON.parse(m[`p${i}_x`]);for(const z of ZK)p[z]=JSON.parse(m[`p${i}_${z}`]);s.pl.push(p)}s.log=JSON.parse(m.log);s.att??={};s.pend??=null;return s}
+function netCommit(){if(!NET?.live)return;const n=enc(S),u={};for(const k in n)if(n[k]!==NET.m[k])u[k]=n[k];for(const k in NET.m)if(!(k in n))u[k]=null;if(!Object.keys(u).length)return;NET.m=n;u.v=++NET.v;FB.update(R(`rooms/${NET.code}/st`),u).catch(e=>{if(NET&&S&&!P(S.act).bot)toast('Outro jogador agiu ao mesmo tempo. Repita a sua jogada.')})}
+function netIn(x){if(!NET||!x)return;const{v,...m}=x;if(!m.g)return;if(NET.live&&v===NET.v&&Object.keys(m).length===Object.keys(NET.m).length&&Object.keys(m).every(k=>m[k]===NET.m[k]))return;
+ const first=!NET.live;NET.v=v;NET.m=m;const rec=S?.rec&&!first;S=dec(m);S.rec=rec;S.view=NET.seat;S.cover=false;undo=[];NET.live=true;if(drag&&!C(drag))drag=null;if(!$('menu').hidden&&!C(mid))$('menu').hidden=true;if($('dlg').open&&$('dlg').querySelector('[data-do=blocked]')&&!S.pend?.need.includes(NET.seat))$('dlg').close();
+ if(first){sel=null;tgt=-1;force7=false;paused=false;show()}draw_()}
+const alive1=i=>S.pl[i].bot||ROOM?.on[ROOM.seats[i]?.uid];
+const driver=()=>{const i=S.pl.findIndex((p,i)=>!p.bot&&alive1(i));return i===NET?.seat};
+async function netEnter(){const my=ROOM;my.entering=true;const seats=[...Array(my.meta.count).keys()].map(i=>my.seats[i]);try{const lists=seats.map(unpack);const say=t=>{if($('omsg'))$('omsg').textContent=t};await load(lists.flatMap(l=>[...l.cmd,...l.list]),say);if(ROOM!==my||my.meta.status!=='play')return;await preload(lists.flatMap(l=>[...l.cmd,...l.list]).flatMap(x=>{const d=DB[key(x)];return d?[d.i,d.b?.i]:[]}));if(ROOM!==my||my.meta.status!=='play')return;
+  NET={code:my.code,seat:seatOf(USER.uid),m:{},v:0,live:false};my.off.push(NET.off=FB.onValue(R(`rooms/${my.code}/st`),s=>{if(ROOM===my)netIn(s.val())},e=>{console.error(e);toast(netErr(e))}))}catch(e){toast(netErr(e))}finally{my.entering=false}}
+function netStop(){if(!NET)return;NET.off?.();NET=null;S=null;clearTimeout(timer);undo=[]}
+function netCtl(B){const v=S.view,nm=i=>esc(P(i).name),away=i=>!P(i).bot&&!alive1(i);
+ if(S.over)return`<p><strong>Vitória de ${esc(S.over)}!</strong></p>${isHost()?B('oagain','Voltar à sala',1):'<p>O anfitrião pode abrir uma nova partida.</p>'}`;
+ if(P(v).out)return`<p>Você saiu da partida. Continue assistindo.</p>`;
+ if(S.mull){const w=S.pl.findIndex(p=>!p.bot&&!p.kept);if(P(v).kept){const a=S.pl.findIndex((p,i)=>!p.kept&&away(i));return`<p>Esperando ${S.pl.filter(p=>!p.bot&&!p.kept).map(p=>esc(p.name)).join(' e ')}.</p>${a>=0?B('skipoff','Manter a mão de '+nm(a),0,a):''}`}return null}
+ if(S.pend?.need.length){if(S.pend.need.includes(v))return`<p>Você está sob ataque.</p>${B('block','Escolher bloqueios',1)}`;const a=S.pend.need.find(away);return`<p>Esperando bloqueios de ${S.pend.need.map(nm).join(' e ')}.</p>${a!=null?B('skipoff','Seguir sem bloqueio de '+nm(a),0,a):''}`}
+ if(S.stack.length){const c=C(S.stack.at(-1));if(c.by!==v&&!P(c.by).bot)return`<p>${nm(c.by)} conjurou ${esc(D(c).n)}.</p><div class="two">${B('counter','Anular')}${B('pause',S.hold?'Liberar':'Quero responder',!S.hold)}</div>${away(c.by)?B('resolve','Resolver por quem caiu'):''}`;if(c.by===v)return`<p>${S.hold?esc(S.hold)+' quer responder.':esc(D(c).n)+' está na pilha.'}</p><div class="two">${B('counter','Anular')}${B('resolve','Resolver',!S.hold)}</div>`}
+ if(S.act!==v&&!P(S.act).bot)return`<p>${S.hold?esc(S.hold)+' pediu para esperar.':nm(S.act)+(away(S.act)?' caiu da partida.':' está jogando.')}</p>${away(S.act)?B('skipoff','Passar a vez de '+nm(S.act),0,S.act):B('pause',S.hold?'Liberar':'Pedir para esperar')}`;
+ return null}
+Object.assign(DO,{
+ async gin(){try{await fb();await FB.signInWithPopup(FB.auth,new FB.GoogleAuthProvider())}catch(e){toast(netErr(e))}},
+ async forgot(){const e=$('em').value.trim();if(!e)return void($('merr').textContent='Escreva seu e-mail acima e clique de novo.');try{await FB.sendPasswordResetEmail(FB.auth,e)}catch(x){if(!/user-not-found/.test(x.code))return void($('merr').textContent=netErr(x))}$('merr').textContent='Se houver conta com esse e-mail, o link para trocar a senha chega em instantes.'},
+ async savenick(){const n=$('nk').value.trim().replace(/\s+/g,' ');if(n.length<2)return toast('O apelido precisa ter pelo menos 2 letras.');try{await FB.set(R(`users/${USER.uid}/nick`),n);NICK=n;toast('Apelido salvo.');go(cur)}catch(e){toast(netErr(e))}},
+ async logout(){try{await cloudOut();if(ROOM)roomLeave(true);await FB.signOut(FB.auth);cloud.mute=true;LS.set('mine',[]);LS.set('hist',[]);LS.set('room',null);cloud.mute=false;toast('Você saiu. Seus decks continuam guardados na conta.');go('conta')}catch(e){toast(netErr(e))}},
+ delask(){dlg(`<h2>Apagar sua conta?</h2><p>Apaga o apelido, os decks e o histórico guardados no Precontable. Não dá para desfazer.</p><div class="acts"><button data-do="delacc">Apagar conta</button><button class="go" data-do="close">Manter conta</button></div>`)},
+ async delacc(){$('dlg').close();if(Date.now()-Date.parse(USER.metadata.lastSignInTime)>2.4e5)return toast('Por segurança, saia da conta, entre de novo e repita em até 4 minutos.');try{clearTimeout(cloud.t);if(ROOM){if(isHost())await FB.remove(R('rooms/'+ROOM.code));roomLeave(true)}await FB.remove(R('users/'+USER.uid));await FB.deleteUser(FB.auth.currentUser);cloud.mute=true;LS.set('mine',[]);LS.set('hist',[]);LS.set('room',null);cloud.mute=false;toast('Conta apagada.')}catch(e){toast(netErr(e))}},
+ priv(){dlg(`<h2>Privacidade</h2><p><strong>O que guardamos:</strong> e-mail, apelido, seus decks e o histórico das partidas. Nas salas, também a partida e as mensagens, até o anfitrião fechar a sala. Quem entra com o Google tem nome e foto registrados no serviço de login; o site não mostra isso a ninguém.</p><p><strong>Quem vê:</strong> os jogadores da sala veem o seu apelido, o seu deck e as suas mensagens. O e-mail não aparece para eles.</p><p><strong>Onde fica:</strong> no Firebase, do Google, nos Estados Unidos. A senha é guardada pelo Google e ninguém do site consegue ver. Não há anúncios nem rastreadores.</p><p><strong>Seu controle:</strong> em Conta você apaga tudo a qualquer momento. Dúvidas: abra um pedido em <a href="https://github.com/Chaoos001/precontable/issues">github.com/Chaoos001/precontable</a>.</p><div class="acts">${closeB}</div>`)},
+ async mkroom(){const mode=$('om').value,count=mode==='duo'?4:+$('oc').value,life=Math.min(200,Math.max(1,+$('ol').value||40)),open=!!$('oo').value;const old=LS.get('room');try{if(old){const m=(await FB.get(R(`rooms/${old}/meta`))).val();if(m?.host===USER.uid)await FB.remove(R('rooms/'+old))}
+  let code;for(let k=0;k<5;k++){code=code5();if(!(await FB.get(R(`rooms/${code}/meta`))).exists())break}
+  await FB.set(R(`rooms/${code}/meta`),{host:USER.uid,mode,count,life,open,status:'lobby',at:FB.serverTimestamp()});await roomEnter(code)}catch(e){toast(netErr(e))}},
+ joincode(){const c=$('oj').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(c))return toast('O código tem 5 letras ou números.');roomEnter(c)},join(c){roomEnter(c)},rejoin(c){roomEnter(c)},
+ async leave(){const h=isHost(),r=ROOM,i=seatOf(USER.uid);if(h&&r.meta.status==='play'&&!r.sure){r.sure=true;return toast('Fechar a sala encerra a partida para todos. Clique de novo para confirmar.')}try{if(h){if(r.meta.open)await FB.remove(R('lobby/'+r.code)).catch(()=>{});roomLeave(false);await FB.remove(R('rooms/'+r.code))}else{if(r.meta.status==='lobby')await FB.remove(R(`rooms/${r.code}/seats/${i}`));roomLeave(false)}}catch(e){toast(netErr(e))}LS.set('room',null);go('online')},
+ async copylink(u){try{await navigator.clipboard.writeText(u);toast('Link copiado.')}catch{dlg(`<h2>Link da sala</h2><input value="${esc(u)}" readonly><div class="acts">${closeB}</div>`)}},
+ async addbot(i){const ds=['Klingon Fury','We Are the Borg','Landing Party','Buckle Up'];try{await FB.set(R(`rooms/${ROOM.code}/seats/${i}`),{bot:true,nick:'Bot '+(+i+1),...deckPack('p:'+ds[i])})}catch(e){toast(netErr(e))}},
+ async delseat(i){try{await FB.remove(R(`rooms/${ROOM.code}/seats/${i}`))}catch(e){toast(netErr(e))}},
+ async ostart(){const r=ROOM,m=t=>{if($('omsg'))$('omsg').textContent=t};$('ostart').disabled=true;try{const all=[...Array(r.meta.count).keys()].map(i=>r.seats[i]),lists=all.map(unpack);const q=await load(lists.flatMap(l=>[...l.cmd,...l.list]),m);if(q.off&&q.bad.length){roomDraw();return toast('Sem acesso ao Scryfall. Tente de novo.')}
+   for(let i=0;i<all.length;i++)if(lists[i].list.length+lists[i].cmd.length<8){roomDraw();return toast(`O deck de ${all[i].nick} está curto demais.`)}
+   const s=build(all.map(a=>({name:a.nick,bot:!!a.bot,deck:a.deck})),lists,r.meta.mode,r.meta.life);S=null;await FB.update(R('rooms/'+r.code),{st:{...enc(s),v:1},'meta/status':'play'})}catch(e){toast(netErr(e));if(ROOM)roomDraw()}},
+ back(){if(NET?.live){show();draw_()}else if(!ROOM.entering)netEnter()},
+ async oagain(){try{await FB.update(R('rooms/'+ROOM.code),{st:null,'meta/status':'lobby'})}catch(e){toast(netErr(e))}},
+ skipoff(a){const i=+a;act(()=>{if(S.mull){P(i).kept=true;if(S.pl.every(p=>p.bot||p.kept))deal()}else if(S.pend?.need.length){S.pend.need=S.pend.need.filter(x=>x!==i);nextBlock()}else if(S.act===i)endTurn()})},
+ chat(){ROOM.unread=false;dlg(`<h2>Conversa</h2><div id="chatl" class="chat"></div>${chatForm()}<div class="acts">${closeB}</div>`);chatDraw()}});
+function deal(){S.mull=false;S.act=S.first;S.turn=0;begin(S.first)}
+document.addEventListener('submit',async e=>{e.preventDefault();if(e.target.id==='chf'){const t=$('cht').value.trim();if(!t||!ROOM)return;$('cht').value='';try{await FB.push(R(`rooms/${ROOM.code}/chat`),{u:USER.uid,n:NICK,t:t.slice(0,300),at:FB.serverTimestamp()})}catch(x){toast(netErr(x))}}
+ if(e.target.id==='mf'){const up=e.submitter?.value==='up';$('merr').textContent='Entrando.';try{await(up?FB.createUserWithEmailAndPassword:FB.signInWithEmailAndPassword)(FB.auth,$('em').value.trim(),$('pw').value)}catch(x){if($('merr'))$('merr').textContent=netErr(x)}}});
+$('p-online').addEventListener('change',async e=>{if(e.target.id==='odk'){const k=e.target.value;LS.set('odeck',k);try{await FB.update(R(`rooms/${ROOM.code}/seats/${seatOf(USER.uid)}`),deckPack(k))}catch(x){toast(netErr(x))}}if(e.target.id==='om'&&e.target.value==='duo')$('oc').value='4';if(e.target.id==='oc'&&e.target.value!=='4')$('om').value='ffa'});
+addEventListener('hashchange',()=>{if(/^#sala-/i.test(location.hash)&&!ROOM)go('online')});
+
 /* ---------- preparar ---------- */
 const names=Object.keys(PRE);
 const cmdr=k=>{const d=precon(k);return d?d.cmd.map(n=>{const u=ART[key(n)]?.a||DB[key(n)]?.i?.replace('/normal/','/art_crop/');return`<figure>${u?`<img src="${esc(u)}" alt="" loading="lazy">`:''}<figcaption>${esc(n)}</figcaption></figure>`}).join(''):''};
@@ -505,7 +628,10 @@ async function preload(urls){const l=[...new Set(urls)].filter(u=>u&&!GOT.has(u)
  const work=async()=>{while(k<l.length&&!stop){await one(l[k++]);done++;if(!stop&&$('plb')){$('plb').style.width=done/l.length*100+'%';const s=Math.ceil((Date.now()-t0)/done*(l.length-done)/1000);$('plt').textContent=`${done} de ${l.length} artes.`+(done>12&&s>1?` Faltam cerca de ${s} segundos.`:'')}}};
  await Promise.race([Promise.all(Array.from({length:8},work)),halt]);if(!stop){stop='go';$('dlg').close()}
  if(bad)toast(`${bad} arte(s) não carregaram e vão aparecer em texto.`);return stop!=='no'}
-$('start').onclick=async()=>{const n=+$('count').value,all=keepSeats().slice(0,n),msg=t=>$('msg').textContent=t;
+function build(all,lists,mode,life){S={n:0,cards:{},pl:[],stack:[],log:[],turn:0,act:0,ph:0,att:{},view:0,mull:true,first:Math.random()*all.length|0,dk:all.map(s=>s.deck)};
+ all.forEach((s,i)=>{const l=lists[i];if(!l.cmd.length){const k=l.list.findIndex(x=>/Legendary.*(Creature|Vehicle)/.test(DB[key(x)]?.t||''));if(k>=0)l.cmd=l.list.splice(k,1)}
+  const p={name:s.name.trim()||'Jogador '+(i+1),bot:!!s.bot,team:mode==='duo'?i%2:i,life,poison:0,cd:{},lib:[],hand:[],bf:[],gy:[],ex:[],cmd:[]};S.pl.push(p);p.lib=shuffle(l.list.map(x=>add(key(x),i)));p.cmd=l.cmd.map(x=>add(key(x),i,{cmd:true}));draw(i,7)});return S}
+$('start').onclick=async()=>{if(ROOM)roomLeave(false);const n=+$('count').value,all=keepSeats().slice(0,n),msg=t=>$('msg').textContent=t;
  const lists=all.map(s=>s.deck==='own'?parse(s.txt):precon(s.deck)||parse(PLIST[s.deck]||PLIST[names[0]]));
  for(let i=0;i<n;i++)if(lists[i].list.length+lists[i].cmd.length<8)return msg(`O deck de ${all[i].name} está vazio ou curto demais. Cole uma linha por carta, como "1 Sol Ring".`);
  $('start').disabled=true;const r=await load(lists.flatMap(l=>[...l.cmd,...l.list]),msg);$('start').disabled=false;
@@ -513,15 +639,13 @@ $('start').onclick=async()=>{const n=+$('count').value,all=keepSeats().slice(0,n
  skip=false;{const o={};for(const l of lists)for(const x of [...l.cmd,...l.list])if(DB[key(x)])o[key(x)]=DB[key(x)];const all={...LS.get('cards',{}),...o};LS.set('cards',Object.keys(all).length>1500?o:all)}msg(r.off?'Sem internet: jogando sem as imagens.':'');
  $('start').disabled=true;const ok=await preload([...lists.flatMap(l=>l.cmd),...lists.flatMap(l=>l.list)].flatMap(x=>{const d=DB[key(x)];return d?[d.i,d.b?.i]:[]}));$('start').disabled=false;if(!ok)return msg('');
  speed=+$('speed').value;undo=[];paused=false;const life=Math.max(1,+$('life0').value||40);
- S={n:0,cards:{},pl:[],stack:[],log:[],turn:0,act:0,ph:0,att:{},view:0,mull:true,first:Math.random()*n|0,dk:all.map(s=>s.deck)};
- all.forEach((s,i)=>{const l=lists[i];if(!l.cmd.length){const k=l.list.findIndex(x=>/Legendary.*(Creature|Vehicle)/.test(DB[key(x)]?.t||''));if(k>=0)l.cmd=l.list.splice(k,1)}
-  const p={name:s.name.trim()||'Jogador '+(i+1),bot:!!s.bot,team:$('mode').value==='duo'?i%2:i,life,poison:0,cd:{},lib:[],hand:[],bf:[],gy:[],ex:[],cmd:[]};S.pl.push(p);p.lib=shuffle(l.list.map(x=>add(key(x),i)));p.cmd=l.cmd.map(x=>add(key(x),i,{cmd:true}));draw(i,7)});
+ build(all,lists,$('mode').value,life);
  const h=S.pl.findIndex(p=>!p.bot);if(h<0){S.view=0;S.mull=false;show();begin(S.first)}else{S.view=h;S.cover=S.pl.filter(p=>!p.bot).length>1;show()}draw_()};
 function show(){for(const x of ['setup','top','foot',...PG.map(p=>'p-'+p[0])])if($(x))$(x).hidden=true;$('game').hidden=false}
-$('resume').onclick=()=>{const s=LS.get('save');if(!s)return;Object.assign(DB,s.db);S=s.S;undo=[];speed=+$('speed').value;show();draw_()};
+$('resume').onclick=()=>{if(ROOM)roomLeave(false);const s=LS.get('save');if(!s)return;Object.assign(DB,s.db);S=s.S;undo=[];speed=+$('speed').value;show();draw_()};
 Object.assign(DB,LS.get('cards',{}));const op=LS.get('opt');if(op){$('mode').value=op.mode;$('count').value=op.count;$('life0').value=op.life;$('speed').value=op.speed}
-seats();go('inicio');$('resume').hidden=!LS.get('save');
+seats();go(/^#sala-/i.test(location.hash)?'online':'inicio');if(LS.get('acct'))fb().catch(()=>{});$('resume').hidden=!LS.get('save');
 addEventListener('beforeunload',()=>{});
-window.__q={get S(){return S},set speed(v){speed=v},parse,DO};
+window.__q={get NET(){return NET},get ROOM(){return ROOM},get S(){return S},set speed(v){speed=v},parse,DO};
 }
 </script></body></html>
