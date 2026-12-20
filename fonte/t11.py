@@ -14,5 +14,5 @@ with sync_playwright() as p:
         if g.evaluate(AP)=='over':break
         W(15)
     W(1300);g.screenshot(path='c5.png');ok('resumo no fim',g.locator('#dlg svg.lh').count()==1 and g.locator('#dlg [data-do=rematch]').count()==1);g.click('#dlg [data-do=rematch]');g.wait_for_selector('#ctl [data-do=keep]');ok('revanche',g.evaluate("__q.S.turn")==0 and g.evaluate("__q.S.pl[0].cmd.map(i=>__q.D(__q.S.cards[i]).n)")==sel)
-    g.click('#bar [data-do=quit]');W(200);g.click('#top [data-a=mesa]');g.click('[data-do=rnd][data-a=ano]');W(200);ok('sorteio',len(set(g.evaluate("[0,1,2,3].map(i=>document.getElementById('d'+i).value)")))==4)
+    g.click('#bar [data-do=more]');W(150);g.click('#dlg [data-do=quit1]');W(200);g.click('#top [data-a=mesa]');g.click('[data-do=rndq]');g.click('[data-do=rnd][data-a=ano]');W(200);ok('sorteio',len(set(g.evaluate("[0,1,2,3].map(i=>document.getElementById('d'+i).value)")))==4)
     g.evaluate("localStorage.setItem('x','1')");print('ERR',errs[:3]);b.close()

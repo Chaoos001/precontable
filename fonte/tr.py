@@ -22,7 +22,7 @@ window.base=(hand=[])=>{const S=__q.S;S.stack=[];S.pend=null;S.att={};S.act=0;S.
 """
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);g=b.new_page(viewport={'width':1280,'height':800});g.set_default_timeout(6000);errs=[]
-    g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300]));g.route(re.compile('^https://'),sf);g.add_init_script("localStorage.setItem('quarteto.manual','true');localStorage.setItem('quarteto.semalvo','true')");g.goto('file:///home/claude/precontable.html')
+    g.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300]));g.route(re.compile('^https://'),sf);g.add_init_script("new MutationObserver(()=>document.querySelectorAll('details').forEach(d=>{d.removeAttribute('name');d.open=true})).observe(document,{childList:true,subtree:true});localStorage.setItem('quarteto.manual','true');localStorage.setItem('quarteto.semalvo','true')");g.goto('file:///home/claude/precontable.html')
     g.click('#top [data-a=mesa]');g.click('#start');g.wait_for_selector('#ctl [data-do=keep]',timeout=30000);g.evaluate('__q.speed=30;__q.S.first=0');g.click('[data-do=keep]');g.evaluate('()=>{'+CARDS+'}')
     ev=g.evaluate;ok=lambda n,c,x='':print('OK ' if c else 'FALHA',n,x)
     def hand(n):

@@ -28,7 +28,7 @@ const newsL=()=>{const me=P(S.view).name,q=S.log.map((x,i)=>/^Turno \d+: vez de 
 DO.news=()=>{const l=newsL();let g=[['Seu turno anterior',[]]];for(const x of l){const m=x.match(/^Turno \d+: vez de (.+)$/);if(m)g.push(['Turno de '+m[1],[]]);else g.at(-1)[1].push(x)}g=g.filter(([t,a],i)=>i||a.length);dlg(`<h2>O que aconteceu</h2>${g.slice(g[0][0]==='Seu turno anterior'?1:0).map(([t,a])=>`<h3>${esc(t)}</h3>${a.length?`<ul class="nw">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nada de novo.</p>'}`).join('')||'<p>Nada ainda.</p>'}<div class="acts">${closeB}</div>`)};
 /* atacar com todas e força na mesa */
 const atkL=()=>P(S.view).bf.filter(id=>{const c=C(id);return is(c,'Creature')&&!c.tap&&haste(c)&&!has(c,'Defender')&&pow(c)>0&&S.att?.[id]==null});
-DO.allatk=()=>act(()=>{for(const id of atkL())S.att[id]=tgt});
+DO.allatk=()=>act(()=>{for(const id of atkL())setAtk(id)});
 const force=i=>P(i).bf.map(C).filter(c=>is(c,'Creature')&&!c.tap).reduce((a,c)=>a+pow(c),0);
 /* fichas iguais agrupadas */
 function grpTok(l){if(S.ph===1&&l.length&&where(l[0].id)?.[0]===S.view&&S.act===S.view)return l.map(c=>[c,0,0]);const m=new Map();for(const c of l){const k=c.tok?[D(c).n,D(c).p,!!c.tap,c.pp||0,c.ct||0,c.dmg||0,!!c.sick,c.goad??'',c.stun||0,JSON.stringify([c.eot,c.kwc,c.mut,c.np])].join('|'):c.id;m.has(k)?m.get(k).push(c):m.set(k,[c])}return[...m.values()].flatMap(g=>g.map((c,i)=>[c,g.length>2&&i?1:0,g.length>2&&i===g.length-1?g.length:0]))}
