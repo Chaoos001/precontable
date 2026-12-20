@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.click('#top [data-a=mesa]');g.click('#start');g.wait_for_selector('#ctl [data-do=keep]',timeout=30000);g.evaluate('__q.speed=30;__q.S.first=0');g.click('[data-do=keep]');g.evaluate('()=>{'+CARDS+'}')
     ev=g.evaluate;ok=lambda n,c,x='':print('OK ' if c else 'FALHA',n,x)
     def hand(n):
-        g.locator(f'#hand .card[aria-label^="{n}"]').first.click()
+        g.locator(f'#hand .card[aria-label^="{n}"]').first.click(position={"x":16,"y":34})
     def res():
         g.wait_for_selector('#ctl [data-do=resolve]');g.click('#ctl [data-do=resolve]');g.wait_for_timeout(120)
     st=lambda:ev("()=>({h:__q.S.pl[0].hand.length,l:__q.S.pl.map(p=>p.life),s:__q.S.stack.length,bf:__q.S.pl.map(p=>p.bf.map(x=>__q.D(__q.S.cards[x]).n+(__q.S.cards[x].tap?'*':''))),log:__q.S.log.slice(-3)})")
@@ -128,7 +128,7 @@ with sync_playwright() as p:
     ok('dreno da morte',st()['l'][1]==38,st()['l'])
     # arrastar
     ev("base(['Big Rock']);mk('Raider','bf');__q.draw_()");f=g.locator('#mine .field').bounding_box();b0=g.locator('#mine .card[aria-label^="Raider"]').last.bounding_box();g.mouse.move(b0['x']+40,b0['y']+50);g.mouse.down();g.mouse.move(f['x']+300,f['y']+80,steps=6);g.screenshot(path='td.png');tx,ty=f['x']+200,f['y']+120;g.mouse.move(tx,ty,steps=4);g.mouse.up();g.wait_for_timeout(150);b1=g.locator('#mine .card.free').bounding_box();ok('carta fica onde soltei',abs(b1['x']+40-tx)<6 and abs(b1['y']+50-ty)<6,(b1['x']+40-tx,b1['y']+50-ty));ok('arrastar não vira',st()['bf'][0]==['Raider'])
-    h0=g.locator('#hand .card').first.bounding_box();g.mouse.move(h0['x']+50,h0['y']+60);g.mouse.down();g.mouse.move(f['x']+700,f['y']+110,steps=8);g.mouse.up();go();ok('da mão para o lugar escolhido',g.locator('#mine .card.free[aria-label^="Big Rock"]').count()==1)
+    h0=g.locator('#hand .card').first.bounding_box();g.mouse.move(h0['x']+50,h0['y']+60);g.mouse.down();g.mouse.move(f['x']+300,f['y']+60,steps=8);g.mouse.up();g.wait_for_timeout(250);g.screenshot(path='/home/claude/dr.png');go();ok('da mão para o lugar escolhido',g.locator('#mine .card.free[aria-label^="Big Rock"]').count()==1)
     g.keyboard.press('o');g.wait_for_timeout(100);ok('organizar',g.locator('#mine .card.free').count()==0);g.keyboard.press('d');g.wait_for_timeout(100);ok('atalho comprar',st()['h']==1);g.keyboard.press('Control+z');g.wait_for_timeout(100);ok('ctrl+z',st()['h']==0)
     print('turno',ev("[__q.S.turn,__q.S.round]"),g.inner_text('#bar .turn'))
     print('ERR',errs[:4])
