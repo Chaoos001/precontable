@@ -7,6 +7,8 @@ new=r'''
             g.evaluate("([x,t])=>{__q.DB['efeito']={n:'Efeito',t,x,m:'',v:3,p:/Creature/.test(t)?'2/2':'',kw:[],pr:'',ly:''}}",[txt,typ])
             ev("base(['Efeito']);"+setup+";__q.draw_()");hand('Efeito')
             for x in picks:
+                if x=='@gk':
+                    g.wait_for_selector('#dlg .gd',timeout=4000);g.click('#dlg [data-a="gk:"]');W(90);continue
                 g.wait_for_selector(f'.pk[aria-label*="{x}"], #dlg [data-do=pick]:has-text("{x}")',timeout=4000);pk(x);W(90)
             empty();W(250+wait);empty();r=J(chk);ok(nm,r==want,(r,st()['log'][-5:]))
         except Exception as e:
@@ -25,7 +27,7 @@ new=r'''
     S('senao','If you control an artifact, draw three cards. Otherwise, you gain 5 life.',"mk('Raider','bf')",[],"[P[0].hand.length,P[0].life]",[0,45])
     S('alvo e luta','Put two +1/+1 counters on target creature you control. Then it fights target creature an opponent controls.',"mk('Raider','bf');mk('Golem','bf',1)",['Raider','Golem'],"[n(0,'Raider'),n(1,'Golem')]",[1,0])
     S('oponente escolhido','Target opponent sacrifices a creature, discards a card, and loses 3 life. You draw a card and gain 3 life.',"mk('Raider','bf',2);mk('Golem','hand',2)",['Bot 3'],"[P[2].bf.length,P[2].hand.length,P[2].life,P[0].hand.length,P[0].life]",[0,0,37,1,43])
-    S('parcial','You gain 2 life. Florp the zonk. Draw a card.',"",['Pronto'],"[P[0].hand.length,P[0].life]",[1,42])
+    S('parcial','You gain 2 life. Florp the zonk. Draw a card.',"",['@gk'],"[P[0].hand.length,P[0].life]",[1,42])
     S('manas','Add {W}{W}, {W}{U}, or {U}{U}.',"",['WU'],"[P[0].mp.W,P[0].mp.U]",[1,1])
     S('tipo escolhido','Choose a creature type. Destroy all creatures that aren\'t of the chosen type.',"mk('Golem','bf');mk('Raider','bf',1)",['Golem'],"[n(0,'Golem'),n(1,'Raider')]",[1,0])
     S('limite de valor','Exile up to one target nonland permanent you don\'t control with mana value 4 or less. You gain life equal to its mana value.',"mk('Raider','bf',1)",['Raider'],"[n(1,'Raider'),P[0].life>40]",[0,True])

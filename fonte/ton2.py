@@ -44,7 +44,7 @@ try:
         for gi,g in enumerate(P):
             try:
                 a=g.evaluate("""()=>{const q=s=>document.querySelector(s);if(q('#dlg[open] [data-do=blocked]')){q('[data-do=blocked]').click();return'bl'}
-                const pk=q('#dlg[open] [data-do=pick]');if(pk){pk.click();return'pick'}for(const d of ['pass','block','resolve','attack']){const e=q('#ctl [data-do='+d+']');if(e){e.click();return d}}
+                const gk=q('#dlg[open] [data-a="gk:"]');if(gk){gk.click();return'gk'}const pk=q('#dlg[open] [data-do=pick]');if(pk){pk.click();return'pick'}for(const d of ['pass','block','resolve','attack']){const e=q('#ctl [data-do='+d+']');if(e){e.click();return d}}
                 if(__q.S.act!==__q.S.view||__q.S.stack.length||__q.S.pend)return'';
                 if(__q.S.ph===1){const c=q('#mine .card.can:not(.sel)');if(c){c.click();return'sel'}}
                 if(__q.S.ph!==1){const c=q('#hand .card.can');if(c&&!window.__t){window.__t=1;setTimeout(()=>window.__t=0,50);c.click();return'cast'}}
@@ -59,6 +59,7 @@ try:
     # queda de jogador
     if not st['o']:
         D.context.close();A.wait_for_timeout(600);A.screenshot(path='o7.png');print('ctl',A.inner_text('#ctl')[:200])
+    while A.query_selector('#dlg[open] [data-a="gk:"]'):A.click('#dlg [data-a="gk:"]');A.wait_for_timeout(200)
     A.click('#bar [data-do=more]');A.click('#dlg [data-do=quit1]');A.wait_for_selector('#p-online [data-do=back]');A.click('[data-do=back]');print('voltou',A.is_visible('#game'))
     # bots local continua
     A.click('#bar [data-do=more]');A.click('#dlg [data-do=quit1]');A.click('#top [data-a=mesa]');A.click('#start');A.wait_for_selector('#ctl [data-do=keep]');print('bots ok',A.evaluate('!__q.NET&&!!__q.S'))

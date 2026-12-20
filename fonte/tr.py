@@ -38,10 +38,10 @@ with sync_playwright() as p:
     ev("base(['Sulfur Falls']);mk('Island','bf');__q.draw_()");hand('Sulfur');ok('check land','Sulfur Falls' in st()['bf'][0])
     ev("base(['Risa'])");hand('Risa');s=st();ok('risa gatilho',s['s']==1);res();ok('risa vida',st()['l'][0]==41)
     ev("base(['Elvish Visionary','Big Rock','Elvish Visionary']);mk('Jean-Luc Picard, Luminary','bf');__q.S.pl[0].dw=0;__q.draw_()");hand('Elvish');res();ok('visionary na pilha',st()['s']==1);g.screenshot(path='tr2.png');res();ok('visionary compra',st()['h']==3)
-    hand('Big Rock');res();s=st();ok('picard historico',s['s']==1,s['log'][-1]);res();s=st();ok('picard segunda carta',s['s']==1,s['log'][-1][:80]);g.wait_for_selector('#ctl :text("Já apliquei")');ok('texto complexo manual',True);res()
+    hand('Big Rock');res();s=st();ok('picard historico',s['s']==1,s['log'][-1]);res();s=st();ok('picard segunda carta',s['s']==1,s['log'][-1][:80]);res();[(g.wait_for_timeout(250),[b.click() for b in g.query_selector_all('#dlg[open] [data-do=pick]')[-1:]]) for _ in range(5)];ok('picard dois marcadores',st()['s']==0)
     ev("base(['Ravenous Chupacabra']);mk('Raider','bf',1);mk('Dead Guy','bf',2);__q.draw_()");hand('Raven');res();g.wait_for_selector('#ctl [data-do=resolve]');g.click('#ctl [data-do=resolve]');g.wait_for_selector('.pk');n=g.locator('.pk').count();g.click('.pk >> nth=1');g.wait_for_timeout(300);s=st();ok('chupacabra',n==2 and s['bf'][2]==[],s['log']);g.wait_for_timeout(500);ok('morte dispara (bot)',st()['l'][0]==38 and st()['l'][2]==42,st()['l'])
     ev("base(['Divination'])");hand('Divin');res();ok('divination',st()['h']==2)
-    ev("base(['Weird'])");hand('Weird');res();g.wait_for_selector('#ctl :text("Já apliquei")');ok('manual',True);res();ok('limpa',st()['s']==0)
+    ev("base(['Weird'])");hand('Weird');res();res();g.wait_for_selector('#dlg .gd');ok('manual',True);g.click('#dlg [data-a="gk:"]');g.wait_for_timeout(150);ok('limpa',st()['s']==0)
     ev("base();mk('Phyrexian Arena','bf');mk('Elesh Saga','bf',0,{ct:0});__q.S.act=3;__q.S.ph=2;__q.draw_()")
     g.wait_for_function("__q.S.act===0&&__q.S.stack.length",timeout=9000);h0=st()['h'];res();s=st();ok('arena compra e perde, depois compra do turno',s['h']==h0+2 and s['l'][0]==39,(h0,s['h'],s['l'][0]));ok('saga I',s['s']==1);res();ok('saga I compra',st()['h']==h0+3)
     # bot anula
