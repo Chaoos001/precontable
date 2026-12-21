@@ -210,15 +210,15 @@ DO.fs = async () => {
   );
 };
 /* cartas no maior tamanho que ainda cabe na área */
-function fitF(f, mx = 96) {
+function fitF(f, mx = 96, minCols = 2) {
   const cs = [...f.querySelectorAll('.card')];
   if (!cs.length) return;
-  const n = cs.reduce((a, c) => a + (c.classList.contains('same') ? 0.28 : c.classList.contains('tap') ? 1.4 : 1), 0),
+  const n = cs.reduce((a, c) => a + (c.classList.contains('same') ? 0.28 : c.classList.contains('tap') ? 1.1 : 1), 0),
     W = f.clientWidth - 8,
     H = f.clientHeight - 8;
-  let w = mx;
+  let w = Math.min(mx, Math.floor((W - 4 * (minCols - 1)) / minCols));
   for (; w > 18; w -= 2) {
-    const cols = Math.max(1, Math.floor((W + 4) / (w + 4))),
+    const cols = Math.max(1, Math.floor((W + 4) / (w * 1.08 + 4))),
       rows = Math.ceil(n / cols);
     if (rows * (w * 1.4 + 4) <= H) break;
   }
@@ -252,7 +252,7 @@ let mvx = -1;
       e.classList.toggle('mx', +e.dataset.s === mvx);
     }
     g.classList.toggle('mxo', mvx >= 0);
-    for (const f of g.querySelectorAll('#opps .field, #mine .field')) fitF(f, f.closest('#mine') ? 92 : 80);
+    for (const f of g.querySelectorAll('#opps .field, #mine .field')) f.closest('#mine') ? fitF(f, 74, 5) : fitF(f, mvx >= 0 ? 74 : 56, mvx >= 0 ? 5 : 2);
     const h = $('hand'),
       k = h.querySelectorAll('.card').length,
       av = h.clientWidth - 6;
