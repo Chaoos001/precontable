@@ -5655,10 +5655,10 @@ body.mvb {
   flex-direction: row !important;
   flex-wrap: wrap !important;
   justify-content: center !important;
-  align-content: center !important;
+  align-content: flex-start !important;
   align-items: center;
   gap: 4px;
-  padding: 4px !important;
+  padding: 6px 4px 4px !important;
   height: auto !important;
   min-height: 0;
   overflow: hidden !important;
@@ -5679,7 +5679,12 @@ body.mvb {
   --cw: var(--fw, 40px);
 }
 #game.mv .field .card.tap {
-  margin: 0 calc(var(--fw, 40px) * 0.2) !important;
+  margin: 0 calc(var(--fw, 40px) * 0.06) !important;
+  transform: rotate(16deg) scale(0.92) !important;
+  filter: brightness(0.62) saturate(0.7);
+}
+#game.mv .field .card.ld {
+  order: 2;
 }
 #game.mv .field .card.same {
   margin-left: calc(var(--fw, 40px) * -0.72) !important;
