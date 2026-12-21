@@ -5473,3 +5473,392 @@ body #menu.bs {
     display: none;
   }
 }
+
+/* ---------- celular em pé: uma tela em faixas, cartas no tamanho que cabe ---------- */
+#game.mv {
+  position: fixed !important;
+  inset: 0;
+  height: 100dvh !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 37fr) minmax(0, 45fr) auto !important;
+  gap: 5px;
+  padding: env(safe-area-inset-top) 5px 0 !important;
+  overflow: hidden !important;
+}
+body.mvb {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#game.mv #bar {
+  grid-row: 1;
+  grid-column: 1;
+  position: static !important;
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 2px 2px !important;
+  background: none !important;
+  width: auto;
+}
+#game.mv #bar > button {
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  border-radius: 50%;
+  background: #24365f;
+  color: #fff;
+  padding: 0;
+  flex: none;
+}
+#game.mv #bar button[data-do='man2'] {
+  width: auto;
+  border-radius: 17px;
+  padding: 0 10px;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+}
+#game.mv #bar button[data-do='man2'] span {
+  position: static;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+#game.mv #bar button.on {
+  background: #fff;
+  color: #14213d;
+}
+#game.mv #bar .turn {
+  margin-left: auto;
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.15;
+}
+/* faixa 1: oponentes lado a lado */
+#game.mv #opps {
+  grid-row: 2;
+  grid-column: 1;
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  grid-template-columns: none !important;
+  gap: 5px;
+  overflow: hidden !important;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  scroll-snap-type: none !important;
+}
+#game.mv #opps .opp {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) !important;
+  border-radius: 8px;
+  padding: 0 !important;
+  overflow: hidden;
+  position: relative;
+}
+#game.mv #opps .opp.act {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+#game.mv.mxo #opps .opp:not(.mx) {
+  display: none !important;
+}
+#game.mv .opp .head {
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 1px 5px;
+  align-items: center;
+  padding: 5px 5px 0 !important;
+  position: static !important;
+  height: auto !important;
+}
+#game.mv .opp .head .life {
+  grid-row: 1 / 3;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 37px !important;
+  font-size: 15px !important;
+}
+#game.mv .opp .head .nm {
+  font-size: 12.5px !important;
+  line-height: 1.1;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  text-align: left;
+  background: none !important;
+  color: inherit;
+  position: static !important;
+  transform: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+#game.mv .opp .head .nm small {
+  display: block;
+  font-size: 10.5px;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#game.mv .opp .head .z {
+  display: none !important;
+}
+#game.mv .opp.mx .head {
+  display: flex !important;
+  gap: 6px;
+  padding: 6px !important;
+}
+#game.mv .opp.mx .head .nm {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 15px !important;
+}
+#game.mv .opp.mx .head .life {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 46px !important;
+  font-size: 19px !important;
+}
+#game.mv .opp.mx .head .z {
+  display: grid !important;
+  width: 50px;
+  min-height: 40px;
+  padding: 2px 4px;
+  font-size: 10.5px;
+  flex: none;
+}
+#game.mv .opp .head .nm::after {
+  content: 'ampliar';
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.75;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+#game.mv .opp.mx .head .nm::after {
+  content: 'voltar para as três mesas';
+}
+/* campos de cartas: todos do mesmo jeito */
+#game.mv .field {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-content: center !important;
+  align-items: center;
+  gap: 4px;
+  padding: 4px !important;
+  height: auto !important;
+  min-height: 0;
+  overflow: hidden !important;
+  position: relative !important;
+}
+#game.mv .field > .row {
+  display: contents !important;
+}
+#game.mv .field .card,
+#game.mv .field .card.free {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  inset: auto !important;
+  margin: 0 !important;
+  translate: none;
+  width: var(--fw, 40px) !important;
+  --cw: var(--fw, 40px);
+}
+#game.mv .field .card.tap {
+  margin: 0 calc(var(--fw, 40px) * 0.2) !important;
+}
+#game.mv .field .card.same {
+  margin-left: calc(var(--fw, 40px) * -0.72) !important;
+}
+#game.mv .field .card .pt {
+  font-size: max(10px, calc(var(--fw, 40px) * 0.2));
+}
+#game.mv .field:not(:has(.card))::before {
+  content: 'Mesa vazia';
+  font-size: 12px;
+  opacity: 0.65;
+}
+/* faixa 2: minha mesa */
+#game.mv #mine {
+  grid-row: 3;
+  grid-column: 1;
+  min-height: 0;
+  width: auto !important;
+  height: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  border-radius: 8px;
+  padding: 0 !important;
+  overflow: hidden;
+}
+#game.mv #mine.act {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+#game.mv #mine .field {
+  grid-row: 1;
+}
+#game.mv #mine .side {
+  grid-row: 2;
+  display: flex !important;
+  gap: 4px;
+  padding: 0 5px 5px !important;
+  position: static !important;
+  height: auto !important;
+  --cw: 22px;
+}
+#game.mv #mine .side .z {
+  flex: 1 1 0;
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 0 3px !important;
+  font-size: 11px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+#game.mv #mine .side .z b {
+  font-size: 13px !important;
+  display: inline !important;
+}
+#game.mv #mine .side .card {
+  width: 22px !important;
+}
+/* faixa 3 e 4: fases, botões, vida e mão */
+#game.mv #low {
+  grid-row: 4;
+  grid-column: 1;
+  position: static !important;
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 4px 5px;
+  padding: 0 0 calc(4px + env(safe-area-inset-bottom)) !important;
+  height: auto !important;
+  background: none !important;
+}
+#game.mv #ctl {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 !important;
+  position: static !important;
+  background: none !important;
+  width: auto;
+  max-width: none;
+}
+#game.mv #ctl > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#game.mv #ctl .two {
+  display: contents !important;
+}
+#game.mv #ctl .ph {
+  flex: 1 1 100%;
+  order: -2;
+  height: 22px;
+  padding: 2px !important;
+  margin: 0;
+}
+#game.mv #ctl .ph span {
+  font-size: 11px !important;
+  padding: 1px 2px !important;
+  line-height: 18px;
+}
+#game.mv #ctl p {
+  flex: 1 1 100%;
+  order: -3;
+  margin: 0 !important;
+  font-size: 12px !important;
+  line-height: 1.2;
+  max-height: 2.4em;
+  overflow: hidden;
+}
+#game.mv #ctl button {
+  min-height: 40px !important;
+  height: 40px;
+  font-size: 13.5px !important;
+  line-height: 1.1;
+  padding: 2px 6px !important;
+  overflow: hidden;
+  white-space: normal;
+  text-wrap: balance;
+}
+#game.mv #ctl button.go {
+  flex: 1.6 1 0;
+}
+#game.mv #me {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid !important;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  padding: 0 !important;
+  background: none !important;
+  height: auto !important;
+}
+#game.mv #me .nm {
+  display: none !important;
+}
+#game.mv #me .life.life {
+  width: 52px !important;
+  height: 56px !important;
+  font-size: 23px !important;
+}
+#game.mv #me #pool {
+  position: static;
+  width: 56px;
+  min-height: 22px !important;
+  font-size: 10.5px;
+  padding: 2px !important;
+}
+#game.mv #hand {
+  grid-column: 2;
+  grid-row: 2;
+  height: 100px !important;
+  padding: 6px 2px 0 !important;
+  overflow: visible;
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: center;
+  --cw: 68px;
+}
+#game.mv #hand .card {
+  width: 68px !important;
+  margin-left: var(--ho, -24px) !important;
+  margin-right: 0 !important;
+  flex: none;
+  transform: none !important;
+}
+#game.mv #hand .card:first-child {
+  margin-left: 0 !important;
+}
+#game.mv #side {
+  display: none !important;
+}
+.fsl {
+  padding-left: 1.3em;
+  line-height: 1.45;
+}
+.fsl li {
+  margin: 0 0 8px;
+}
