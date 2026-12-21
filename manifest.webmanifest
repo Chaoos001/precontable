@@ -1,0 +1,30 @@
+{
+ "name": "Precontable",
+ "short_name": "Precontable",
+ "description": "Commander com precons, contra bots ou com amigos",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#14213d",
+ "theme_color": "#14213d",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "assets/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "assets/icone-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
