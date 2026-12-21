@@ -210,17 +210,21 @@ DO.fs = async () => {
   );
 };
 /* cartas no maior tamanho que ainda cabe na área */
+/* em cima criaturas (e planeswalkers); embaixo terrenos, com artefatos e encantamentos ao lado */
+const tyOf = (c) => (is(c, 'Creature') ? 'cr' : is(c, 'Land') ? 'ld' : is(c, 'Artifact') ? 'ar' : is(c, 'Enchantment') ? 'en' : 'cr');
 function fitF(f, mx = 96, minCols = 2) {
   const cs = [...f.querySelectorAll('.card')];
   if (!cs.length) return;
-  const n = cs.reduce((a, c) => a + (c.classList.contains('same') ? 0.28 : c.classList.contains('tap') ? 1.1 : 1), 0),
+  const wt = (c) => (c.classList.contains('same') ? 0.28 : c.classList.contains('tap') ? 1.1 : 1),
+    up = cs.filter((c) => c.dataset.ty === 'cr').reduce((a, c) => a + wt(c), 0),
+    dn = cs.filter((c) => c.dataset.ty !== 'cr').reduce((a, c) => a + wt(c), 0),
     W = f.clientWidth - 8,
     H = f.clientHeight - 8;
   let w = Math.min(mx, Math.floor((W - 4 * (minCols - 1)) / minCols));
   for (; w > 18; w -= 2) {
     const cols = Math.max(1, Math.floor((W + 4) / (w * 1.08 + 4))),
-      rows = Math.ceil(n / cols);
-    if (rows * (w * 1.4 + 4) <= H) break;
+      rows = Math.ceil(up / cols) + Math.ceil(dn / cols);
+    if (rows * (w * 1.4 + 4) + (up && dn ? 6 : 0) <= H) break;
   }
   f.style.setProperty('--fw', w + 'px');
 }
@@ -252,6 +256,10 @@ let mvx = -1;
       e.classList.toggle('mx', +e.dataset.s === mvx);
     }
     g.classList.toggle('mxo', mvx >= 0);
+    for (const c of g.querySelectorAll('#opps .field .card[data-id], #mine .field .card[data-id]')) {
+      const x = C(c.dataset.id);
+      if (x) c.dataset.ty = tyOf(x);
+    }
     for (const f of g.querySelectorAll('#opps .field, #mine .field')) f.closest('#mine') ? fitF(f, 74, 5) : fitF(f, mvx >= 0 ? 74 : 56, mvx >= 0 ? 5 : 2);
     const h = $('hand'),
       k = h.querySelectorAll('.card').length,
