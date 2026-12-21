@@ -1,3 +1,4 @@
+const KW_ = /^(decayed|flying|haste|deathtouch|lifelink|trample|vigilance|menace|reach|first strike|double strike|defender|indestructible|hexproof|ward|undying|persist|flash|prowess)$/i;
 /* ---------- gatilhos, prioridade, habilidades e efeitos ---------- */
 const WN = {
     a: 1,
@@ -565,6 +566,11 @@ function iff(e, i, c, x) {
     ) {
       if (!x.c || !filt(m[1], x.c)) return null;
       e = m[2];
+    } else if ((m = e.match(/^if (?:it|that creature) (didn't have|did not have|had) (\w[\w ]*?), (.+)$/i)) && KW_.test(m[2])) {
+      const k = m[2][0].toUpperCase() + m[2].slice(1).toLowerCase(),
+        h = !!x.c && (has(x.c, k) || new RegExp('\\b' + k + '\\b', 'i').test(D(x.c).x || '') || (x.c.kwc || []).includes(k));
+      if (/^had$/i.test(m[1]) ? !h : h) return null;
+      e = m[3];
     } else if ((m = e.match(/^if it had no ([+-]1\/[+-]1) counters on it, (.+)$/))) {
       const q = x.c?.pp || 0;
       if (m[1][0] === '+' ? q > 0 : q < 0) return null;

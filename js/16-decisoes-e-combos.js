@@ -568,3 +568,26 @@ function modeOk(c, md, k) {
   };
   return f(k) || !md.l.some((_, x) => f(x));
 }
+
+/* decayed: não bloqueia; quando ataca, é sacrificada no fim do combate */
+{
+  const d0 = declare;
+  declare = function () {
+    for (const a in S.att) if (C(a) && has(C(a), 'Decayed')) C(a).dk = S.turn;
+    return d0();
+  };
+  const f0 = fire;
+  fire = function (ev, x) {
+    if ((ev === 'main2' || ev === 'end') && S)
+      for (const p of S.pl)
+        for (const id of [...p.bf]) {
+          const c = C(id);
+          if (c?.dk === S.turn && where(id)?.[1] === 'bf') {
+            delete c.dk;
+            say(`${D(c).n} (decayed) foi sacrificada no fim do combate`);
+            sacf(id);
+          }
+        }
+    return f0(ev, x);
+  };
+}

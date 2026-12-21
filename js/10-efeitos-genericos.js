@@ -1972,7 +1972,7 @@ const F2 = [
             .filter((x) => /^[A-Z]/.test(x))
             .join(' ') ||
           'Ficha',
-        kw: kw || [],
+        kw: kw || (m[8] === 'decayed' ? ['Decayed', 'NoBlock'] : []),
         art: /artifact/.test(m[6]),
         ench: /enchantment/.test(m[6]),
         ...(X ? { px: 'X' } : {}),

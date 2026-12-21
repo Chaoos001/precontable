@@ -186,3 +186,77 @@ function wheel() {
     if (GR()) $('game').style.setProperty('--mc', `var(--m${v})`);
   };
 }
+/* ---------- celular em pé: mesas grandes uma embaixo da outra, e tela cheia ---------- */
+const MV = matchMedia('(max-width: 820px) and (orientation: portrait)');
+const isMV = () => MV.matches && !!S && !$('game').hidden;
+MV.addEventListener?.('change', () => S && draw_());
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('standalone');
+const FSI =
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+DO.fs = async () => {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  const el = d.documentElement,
+    rq = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (rq && d.fullscreenEnabled !== false) {
+    try {
+      await rq.call(el, { navigationUI: 'hide' });
+      return;
+    } catch {}
+  }
+  if (d.documentElement.classList.contains('standalone')) return toast('O site já está em tela cheia.');
+  dlg(
+    `<h2>Tela cheia no iPhone</h2><p>O iPhone só abre um site em tela cheia pelo ícone na tela de início:</p><ol class="fsl"><li>No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</li><li>Abra o Precontable pelo ícone novo: a mesa ocupa a tela toda, sem a barra do navegador.</li></ol><div class="acts">${closeB}</div>`,
+  );
+};
+/* cartas no maior tamanho que ainda cabe na área */
+function fitF(f, mx = 96) {
+  const cs = [...f.querySelectorAll('.card')];
+  if (!cs.length) return;
+  const n = cs.reduce((a, c) => a + (c.classList.contains('same') ? 0.28 : c.classList.contains('tap') ? 1.4 : 1), 0),
+    W = f.clientWidth - 8,
+    H = f.clientHeight - 8;
+  let w = mx;
+  for (; w > 18; w -= 2) {
+    const cols = Math.max(1, Math.floor((W + 4) / (w + 4))),
+      rows = Math.ceil(n / cols);
+    if (rows * (w * 1.4 + 4) <= H) break;
+  }
+  f.style.setProperty('--fw', w + 'px');
+}
+let mvx = -1;
+{
+  const f0 = DO.focus;
+  DO.focus = (a) => {
+    if (!isMV()) return f0(a);
+    mvx = mvx === +a ? -1 : +a;
+    draw_();
+  };
+  const d0 = draw_;
+  draw_ = function () {
+    d0();
+    if (!S) return;
+    const g = $('game'),
+      on = isMV();
+    g.classList.toggle('mv', on);
+    document.body.classList.toggle('mvb', on);
+    const bar = $('bar');
+    if (bar && !bar.querySelector('[data-do=fs]'))
+      bar
+        .querySelector('[data-do=more]')
+        ?.insertAdjacentHTML('beforebegin', `<button data-do="fs" aria-label="Tela cheia" title="Tela cheia">${FSI}</button>`);
+    if (!on) return;
+    if (mvx >= 0 && (mvx >= S.pl.length || P(mvx).out || mvx === S.view)) mvx = -1;
+    for (const e of $('opps').children) {
+      e.classList.remove('foc');
+      e.classList.toggle('mx', +e.dataset.s === mvx);
+    }
+    g.classList.toggle('mxo', mvx >= 0);
+    for (const f of g.querySelectorAll('#opps .field, #mine .field')) fitF(f, f.closest('#mine') ? 92 : 80);
+    const h = $('hand'),
+      k = h.querySelectorAll('.card').length,
+      av = h.clientWidth - 6;
+    h.style.setProperty('--ho', k > 1 ? Math.min(-4, Math.round((av - 68 * k) / (k - 1))) + 'px' : '0px');
+  };
+  addEventListener('resize', () => isMV() && draw_());
+}
