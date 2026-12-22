@@ -362,7 +362,7 @@ $('menu').onclick = (e) => {
   const own = w[1] === 'bf' ? w[0] : c.o;
   if (a === 'see')
     return dlg(
-      `<div class="see">${cardH(id, { still: 1 }).replace(' tap', '')}<div><h2>${esc(D(c).n)}</h2><p>${esc(D(c).t)}</p>${esc(D(c).x)}<p id="pto" class="pto"></p>${c.tok ? '' : `<button id="ptb" data-do="ptx" data-a="${esc(D(c).n)}">Ver em português</button>`}</div></div><div class="acts">${closeB}</div>`,
+      `<div class="see">${cardH(id, { still: 1 }).replace(' tap', '')}<div><h2>${esc(D(c).n)}</h2><p>${esc(D(c).t)}</p>${esc(D(c).x)}<p id="pto" class="pto"></p><button id="ptb" data-do="ptx" data-a="${esc(D(c).n)}">Ver em português</button></div></div><div class="acts">${closeB}</div>`,
     );
   if (a === 'pex') return void (is(c, 'Land') ? playLand(S.view, id) : castH(S.view, id));
   if (a === 'take')

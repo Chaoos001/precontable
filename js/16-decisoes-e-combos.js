@@ -591,3 +591,266 @@ function modeOk(c, md, k) {
     return f0(ev, x);
   };
 }
+
+/* ---------- gatilhos que faltavam (revisão da partida de 21/12) ---------- */
+RW.unshift([/’/g, "'"]);
+RW.push(
+  [/\bYou may play that card until you exile another card with ~/g, 'You may play that card for as long as it remains exiled'],
+  [/\bif you cast it(?: from your hand)?, /gi, ''],
+  [/\bcreate an? (?:~|[A-Z][^.]*?)brute token/g, 'create a 1/1 colorless Food Golem artifact creature token with haste'],
+  [/\bDestroy target artifact, target creature, target enchantment, and target land\./g, 'Destroy target artifact. Destroy target creature. Destroy target enchantment. Destroy target land.'],
+  [/\bExile all creatures and graveyards\b/g, 'Exile all creatures. Exile all graveyards'],
+);
+const WNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10, twenty: 20 };
+F2.unshift(
+  [RX("(?:it|he|she) deals that much damage to each other opponent(?: if ~'s power is (\\d+) or greater)?"), (m) => ({ k: 'dmo', n: +(m[1] || 0) })],
+  [RX('it deals damage equal to the number of (.+?) you control to defending player'), (m) => ({ k: 'bwal', f: sing(m[1]) })],
+  [
+    RX('create a number of (\\d+)/(\\d+) (\\w+) ([\\w ]+?) creature tokens equal to the number of opponents who control more creatures than you'),
+    (m) => ({ k: 'heid', p: m[1] + '/' + m[2], c: m[3], n: m[4] }),
+  ],
+  [RX('if you control (\\w+) or more (\\w+?)s?, you win the game'), (m) => ({ k: 'winif', n: WNUM[m[1]] ?? +m[1], f: m[2].toLowerCase() })],
+  [RX('each player gains control of all creatures they own'), () => ({ k: 'ownb' })],
+  [
+    RX('(?:you may )?attach (up to one|any number of|an?) (?:target )?Equipment(?: you control)? to (it|~|target (\\w+) you control)'),
+    (m) => ({ k: 'att', many: /any/.test(m[1]), to: m[2] === 'it' ? 'it' : m[2] === '~' ? 'src' : 'tg', f: m[3] ? sing(m[3]).toLowerCase() : '' }),
+  ],
+  [
+    RX('if that creature has greater power than ~, put a number of \\+1/\\+1 counters on ~ equal to the difference'),
+    () => ({ k: 'cdif' }),
+  ],
+);
+{
+  const s0 = doStep0;
+  doStep0 = function (i, c, s, ch) {
+    if (s.k === 'dmo') {
+      const src = C(c.src) || c;
+      if (s.n && pow(src) < s.n) return;
+      const n = c.cnt ?? c.sum ?? c.amt ?? 0;
+      if (!n) return;
+      for (const j of foes(i)) if (j !== c.on) {
+        lossL(j, n);
+        say(`${D(src).n} causou ${n} de dano a ${P(j).name}`);
+      }
+      return;
+    }
+    if (s.k === 'bwal') {
+      const n = P(i).bf.filter((x) => filt(s.f, C(x))).length,
+        j = S.att?.[c.src] ?? c.on;
+      if (n && P(j) && j !== i) {
+        lossL(j, n);
+        say(`${D(C(c.src) || c).n} causou ${n} de dano a ${P(j).name}`);
+      }
+      return;
+    }
+    if (s.k === 'heid') {
+      const me = P(i).bf.filter((x) => is(C(x), 'Creature')).length,
+        n = foes(i).filter((j) => P(j).bf.filter((x) => is(C(x), 'Creature')).length > me).length;
+      if (n) return s0(i, c, { k: 'tok', q: n, tap: false, p: s.p, n: s.n, kw: [], art: false, ench: false }, ch);
+      return;
+    }
+    if (s.k === 'winif') {
+      const n = P(i).bf.filter((x) => filt(s.f, C(x))).length;
+      if (n >= s.n) {
+        say(`${P(i).name} controla ${n} ${s.f}s e venceu a partida`);
+        for (const j of foes(i)) lose(j, 'perdeu pela habilidade de ' + D(C(c.src) || c).n);
+      }
+      return;
+    }
+    if (s.k === 'ownb') {
+      for (const p of S.pl)
+        for (const x of [...p.bf]) {
+          const cd = C(x),
+            w = where(x);
+          if (cd && is(cd, 'Creature') && w && cd.o !== w[0] && P(cd.o) && !P(cd.o).out) take(x, cd.o);
+        }
+      say('Cada jogador recuperou as criaturas que são suas');
+      return;
+    }
+    if (s.k === 'att') {
+      const to = s.to === 'src' ? c.src : s.to === 'it' ? (refs(c)[0] ?? c.ev ?? c.src) : null;
+      const eq = P(i).bf.filter((x) => /Equipment/.test(D(C(x)).t));
+      if (!eq.length) return;
+      const go = (tgt, l) => {
+        if (!C(tgt) || where(tgt)?.[1] !== 'bf') return;
+        for (const e of l) {
+          C(e).at = tgt;
+          say(`${D(C(e)).n} foi anexado a ${D(C(tgt)).n}`);
+        }
+      };
+      const pickT = (fn) => {
+        if (to) return fn(to);
+        const l = P(i).bf.filter((x) => is(C(x), 'Creature') && (!s.f || filt(s.f, C(x))));
+        if (!l.length) return;
+        if (P(i).bot || l.length === 1) return fn(l.sort((a, b) => pow(C(b)) - pow(C(a)))[0]);
+        pedeP(i, c, { l, n: 1, min: 1, t: 'Em qual criatura anexar?', op: 'attT', a: { eq: null, fn: 0 } });
+        OPS._attNext = fn;
+      };
+      if (P(i).bot) return pickT((t) => go(t, s.many ? eq : [eq.filter((e) => !C(e).at || !C(C(e).at))[0] || eq[0]]));
+      pedeP(i, c, { l: eq, n: s.many ? eq.length : 1, min: 0, t: s.many ? 'Quais equipamentos anexar?' : 'Qual equipamento anexar?', op: 'attE', a: { to, f: s.f } });
+      return;
+    }
+    if (s.k === 'cdif') {
+      const t = C(c.ev),
+        me = C(c.src);
+      if (t && me && pow(t) > pow(me)) {
+        const d = pow(t) - pow(me);
+        me.pp = (me.pp || 0) + d;
+        say(`${D(me).n} recebeu ${d} marcador(es) +1/+1`);
+      }
+      return;
+    }
+    return s0(i, c, s, ch);
+  };
+}
+OPS.attE = (i, c, l, a) => {
+  if (!l?.length) return;
+  const go = (t) => {
+    if (!C(t) || where(t)?.[1] !== 'bf') return;
+    for (const e of l) {
+      C(e).at = t;
+      say(`${D(C(e)).n} foi anexado a ${D(C(t)).n}`);
+    }
+  };
+  if (a.to) return go(a.to);
+  const L = P(i).bf.filter((x) => is(C(x), 'Creature') && (!a.f || filt(a.f, C(x))));
+  if (L.length === 1) return go(L[0]);
+  pedeP(i, c, { l: L, n: 1, min: 1, t: 'Em qual criatura anexar?', op: 'attT', a: { eq: l } });
+};
+OPS.attT = (i, c, l, a) => {
+  const t = l?.[0];
+  if (!t || !a.eq) return;
+  for (const e of a.eq) {
+    C(e).at = t;
+    say(`${D(C(e)).n} foi anexado a ${D(C(t)).n}`);
+  }
+};
+/* ---------- revisão das cartas de todas as partidas (21/12) ---------- */
+RW.push(
+  [/\bDraw X cards, then discard X cards\b/g, 'Draw X cards. Discard X cards'],
+  [/\bDestroy all permanents except for artifacts and lands\b/g, 'Destroy all nonartifact, nonland permanents'],
+  [/ with "[^"]*" where X is/g, ', where X is'],
+  [/( tokens?) named [^.]+?(?=\.)/g, '$1'],
+  [/\b(Gain control of target creature) with mana value X\b/g, '$1'],
+  [/\b(exile target creature an opponent controls) until an opponent becomes the monarch\b/gi, '$1'],
+  [
+    /\b(it|~) deals (\d+) damage to any target and (\d+) damage to each of up to two other targets\b/g,
+    '$1 deals $2 damage to any target. It deals $3 damage to any target. It deals $3 damage to any target',
+  ],
+  [/damage equal to (?:her|his) power/g, 'damage equal to its power'],
+  [/\b([Pp])ut a \+1\/\+1 counter on that (?:\w+) and a \+1\/\+1 counter on ~/g, '$1ut a +1/+1 counter on that creature. Put a +1/+1 counter on ~'],
+  [/\b([Pp])ut a \+1\/\+1 counter on that creature and a (\w+) counter on ~/g, '$1ut a +1/+1 counter on that creature. Put a $2 counter on ~'],
+  [/\bExile any number of target players' graveyards\b/g, "Exile each opponent's graveyard"],
+);
+RW.unshift(
+  [
+    /\bUntil end of turn, creatures you control gain (\w+) and get \+X\/\+X, where X is ([^.]+?)(?:\.|$)/g,
+    'Creatures you control get +X/+X until end of turn, where X is $2. Creatures you control gain $1 until end of turn.',
+  ],
+);
+const XSRC = (w) =>
+  !w ? { a2: 'X' } : /greatest power among creatures you control/.test(w) ? { gp: 1 } : /~'s power|its power/.test(w) ? { pow: 1 } : { a2: w };
+F2.unshift(
+  [RX('discard X cards'), () => ({ k: 'disc', n: 1, mul: { a2: 'X' } })],
+  [
+    RX("(?:~|it) deals X damage to each creature without flying(?: and each planeswalker)?"),
+    () => ({ k: 'dmgall', n: 1, nf: true, plr: false, opx: false, mul: { a2: 'X' } }),
+  ],
+  [RX('all creatures get -X/-X until end of turn'), () => ({ k: 'pump', p: -1, t: -1, kw: [], every: 1, mul: { a2: 'X' } })],
+  [
+    RX('(?:until end of turn, )?creatures you control gain (\\w+) and get \\+X/\\+X(?: until end of turn)?, where X is (.+?)'),
+    (m) => ({ k: 'pump', p: 1, t: 1, kw: [m[1][0].toUpperCase() + m[1].slice(1)], all: 'creature', o: false, mul: XSRC(m[2]) }),
+  ],
+  [
+    RX('target creature( you control)? gets \\+X/\\+(X|0)(?: and gains (hexproof and indestructible|trample))? until end of turn'),
+    (m) => ({
+      k: 'pump',
+      p: 1,
+      t: m[2] === 'X' ? 1 : 0,
+      kw: m[3] ? m[3].split(' and ').map((w) => w[0].toUpperCase() + w.slice(1)) : [],
+      tg: { o: false, q: 1, x: false, f: 'creature', ...(m[1] ? { w: ' you control' } : {}) },
+      mul: { a2: 'X' },
+    }),
+  ],
+  [RX('you get (\\w+) \\{E\\}'), (m) => ({ k: 'energy', n: WNUM[m[1]] ?? +m[1] })],
+  [RX('you get that many \\{E\\}'), () => ({ k: 'energy', n: 1, mul: { amt: 1 } })],
+  [RX('proliferate X times'), () => ({ k: 'xprol' })],
+  [RX('you gain half X life and draw half X cards(?:\\. Round down each time)?'), () => ({ k: 'halfx' })],
+  [RX('create half X Food tokens, rounded up'), () => ({ k: 'halffood' })],
+  [RX('double its power until end of turn'), () => ({ k: 'dblp' })],
+  [RX('shuffle your hand and graveyard into your library, then draw seven cards'), () => ({ k: 'clock' })],
+  [
+    RX('each player discards their hand, then draws cards equal to the greatest number of cards a player discarded this way'),
+    () => ({ k: 'windf' }),
+  ],
+  [
+    RX('that creature gets \\+1/\\+0 until end of turn for each other attacking creature that shares a creature type with it'),
+    () => ({ k: 'shanim' }),
+  ],
+);
+{
+  const s0 = doStep0;
+  const subT = (b) => (D(b).t.split('—')[1] || '').trim().split(/\s+/).filter(Boolean);
+  doStep0 = function (i, c, s, ch) {
+    const X = () => amt(i, c, 'X');
+    if (s.k === 'xprol') {
+      for (let k = X(); k > 0; k--) s0(i, c, { k: 'prolif' }, ch);
+      return;
+    }
+    if (s.k === 'halfx') {
+      const h = Math.floor(X() / 2);
+      if (h) {
+        s0(i, c, { k: 'gain', n: h }, ch);
+        draw(i, h);
+      }
+      return;
+    }
+    if (s.k === 'halffood') {
+      const h = Math.ceil(X() / 2),
+        st = plan('Create a Food token.', false)?.[0];
+      if (h && st) s0(i, c, { ...st, q: h }, ch);
+      return;
+    }
+    if (s.k === 'dblp') {
+      const b = C(c.src);
+      if (b && where(b.id)?.[1] === 'bf') {
+        const p = pow(b);
+        if (p > 0) b.eot = addE(b.eot, p, 0, []);
+        say(`${D(b).n} dobrou o poder até o final do turno`);
+      }
+      return;
+    }
+    if (s.k === 'clock') {
+      const p = P(i);
+      for (const h of [...p.hand]) move(h, i, 'lib');
+      for (const g of [...p.gy]) move(g, i, 'lib');
+      shuffle(p.lib);
+      draw(i, 7);
+      say(`${p.name} embaralhou mão e cemitério no grimório e comprou 7 cards`);
+      return;
+    }
+    if (s.k === 'windf') {
+      let mx = 0;
+      S.pl.forEach((p, j) => {
+        if (p.out) return;
+        mx = Math.max(mx, p.hand.length);
+        for (const h of [...p.hand]) move(h, j, 'gy');
+      });
+      S.pl.forEach((p, j) => !p.out && mx && draw(j, mx));
+      say(`Cada jogador descartou a mão e comprou ${mx} cards`);
+      return;
+    }
+    if (s.k === 'shanim') {
+      const b = C(c.ev);
+      if (!b) return;
+      const ty = subT(b),
+        n = Object.keys(S.att || {}).filter((a) => a !== b.id && C(a) && subT(C(a)).some((t) => ty.includes(t))).length;
+      if (n) {
+        b.eot = addE(b.eot, n, 0, []);
+        say(`${D(b).n} recebeu +${n}/+0 até o final do turno`);
+      }
+      return;
+    }
+    return s0(i, c, s, ch);
+  };
+}

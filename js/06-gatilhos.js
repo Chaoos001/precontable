@@ -199,6 +199,10 @@ function filt(t, c) {
       const s = sing(x).toLowerCase();
       if (/^(permanent|card|spell|other)$/.test(s)) return true;
       switch (s) {
+        case 'equipped':
+          return S.pl.some((p) => p.bf.some((e) => C(e)?.at === c.id && /Equipment/.test(D(C(e)).t)));
+        case 'enchanted':
+          return S.pl.some((p) => p.bf.some((e) => (C(e)?.at === c.id || C(e)?.ch === c.id) && /Aura/.test(D(C(e)).t)));
         case 'nontoken':
           return !c.tok;
         case 'token':
@@ -566,6 +570,10 @@ function iff(e, i, c, x) {
     ) {
       if (!x.c || !filt(m[1], x.c)) return null;
       e = m[2];
+    } else if ((m = e.match(/^if (?:it|that creature) has greater power(?: or toughness)? than (?:~|this creature), (.+)$/i))) {
+      const me = C(c.id) || c;
+      if (!x.c || !(pow(x.c) > pow(me) || tou(x.c) > tou(me))) return null;
+      e = m[1];
     } else if ((m = e.match(/^if (?:it|that creature) (didn't have|did not have|had) (\w[\w ]*?), (.+)$/i)) && KW_.test(m[2])) {
       const k = m[2][0].toUpperCase() + m[2].slice(1).toLowerCase(),
         h = !!x.c && (has(x.c, k) || new RegExp('\\b' + k + '\\b', 'i').test(D(x.c).x || '') || (x.c.kwc || []).includes(k));

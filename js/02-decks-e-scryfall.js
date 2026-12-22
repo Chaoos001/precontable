@@ -59,7 +59,7 @@ function face(f, c) {
     p: f.power != null ? f.power + '/' + f.toughness : '',
     kw: (c.keywords || []).filter((k) => !c.card_faces || new RegExp(k, 'i').test(f.oracle_text || '')),
     pr: (c.produced_mana || []).join(''),
-    x: f.oracle_text || '',
+    x: (f.oracle_text || '').replace(/’/g, "'"),
     i: safeImg((f.image_uris || c.image_uris || {}).normal),
     ly: f.loyalty || '',
   };

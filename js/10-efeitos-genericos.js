@@ -302,7 +302,7 @@ const A2 = [
       P(i).bf.reduce((a, x) => a + ((D(C(x)).m || '').match(/\{[^}]+\}/g) || []).filter((z) => z.includes(CL[m[1]])).length, 0),
   ],
   [/^(?:the )?(?:amount of )?life you(?:'ve)? gained this turn$/, (i) => P(i).gn || 0],
-  [/^(?:the )?(?:amount of )?life (?:that player|they) lost this turn$/, (i, c) => P(c.on)?.ll || 0],
+  [/^(?:the )?(?:amount of )?life (?:that player|they) lost this turn$/, (i, c) => P(c.pj ?? c.on)?.ll || 0],
   [/^(?:the )?number of cards you've drawn this turn$/, (i) => P(i).dw || 0],
   [/^(?:the )?number of cards you've discarded this turn$/, (i) => P(i).ds || 0],
   [
@@ -497,7 +497,7 @@ const N2 = [
   [/^you(?:'ve)? gained life this turn$/, (i) => P(i).gn > 0],
   [
     /^(?:an opponent|that player) lost life this turn$/,
-    (i, c, m) => (/^an/.test(m.input) ? foes(i).some((j) => P(j).ll) : !!P(c.on)?.ll),
+    (i, c, m) => (/^an/.test(m.input) ? foes(i).some((j) => P(j).ll) : !!P(c.pj ?? c.on)?.ll),
   ],
   [/^a card left your graveyard this turn$/, (i) => P(i).gl === S.turn],
   [/^you(?:'ve)? discarded a card this turn$/, (i) => P(i).ds > 0],
@@ -2711,7 +2711,9 @@ function step2(i, c, s, ch) {
       const js = pls(i, c, s.w, ch),
         l0 = S.pl.map((p) => p.life);
       for (const j of js) {
-        const o0 = c.on;
+        const o0 = c.on,
+          pj0 = c.pj;
+        c.pj = j;
         if (!/^each/.test(s.w)) c.on = j;
         const c2 = c;
         runL(
@@ -2720,6 +2722,8 @@ function step2(i, c, s, ch) {
           s.L.map((z) => [z, null]),
         );
         if (!/target|^that|^you and/.test(s.w)) c.on = o0;
+        if (pj0 == null) delete c.pj;
+        else c.pj = pj0;
       }
       {
         const d = S.pl.reduce((a, p, j) => a + Math.max(0, l0[j] - p.life), 0);
