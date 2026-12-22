@@ -5886,3 +5886,6 @@ body.mvb {
 .fsl li {
   margin: 0 0 8px;
 }
+
+.tra{display:block;font-size:12px;opacity:.75;margin:0 0 6px;white-space:normal}
+.pto{white-space:pre-wrap}
