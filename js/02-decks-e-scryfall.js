@@ -59,7 +59,7 @@ function face(f, c) {
     p: f.power != null ? f.power + '/' + f.toughness : '',
     kw: (c.keywords || []).filter((k) => !c.card_faces || new RegExp(k, 'i').test(f.oracle_text || '')),
     pr: (c.produced_mana || []).join(''),
-    x: (f.oracle_text || '').replace(/’/g, "'"),
+    x: (f.oracle_text || '').replace(/’/g, "'").replace(/(Whenever you cast (?:your first )?(?:an? )?)(\w+), (\w+),? or (\w+) spell/g, '$1$2 or $3 or $4 spell'),
     i: safeImg((f.image_uris || c.image_uris || {}).normal),
     ly: f.loyalty || '',
   };

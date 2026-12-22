@@ -2440,7 +2440,16 @@ function sent(z, first, hasPrev) {
   if (!z) return [];
   z = z.replace(/^Then /, '');
   if ((m = z.match(/^§vil (.+?) \| (.+) § (.+)$/))) {
-    const me = (x) => (/^(you|each of your opp)/i.test(x) ? { L: plan2L(x), me: 1 } : { L: plan2L(YOU(deC(x))) }),
+    const me = (x) => {
+        if (/^(you|each of your opp)/i.test(x)) return { L: plan2L(x), me: 1 };
+        const k = x.match(/^(.+?),? and you (.+)$/i);
+        if (k) {
+          const L1 = plan2L(YOU(deC(k[1]))),
+            L2 = plan2L('you ' + k[2]);
+          return { L: L1 && L2 ? L1 : null, L2 };
+        }
+        return { L: plan2L(YOU(deC(x))) };
+      },
       a = me(m[2]),
       b = me(m[3]),
       w = m[1].toLowerCase();
@@ -2817,7 +2826,7 @@ function step2(i, c, s, ch) {
           j,
           c,
           'Escolha difícil: qual acontece?',
-          s.o.map((z) => ({ l: z.l, L: z.me ? [{ k: 'as', i, L: z.L }] : z.L })),
+          s.o.map((z) => ({ l: z.l, L: z.me ? [{ k: 'as', i, L: z.L }] : [...z.L, ...(z.L2 ? [{ k: 'as', i, L: z.L2 }] : [])] })),
           Math.random() < 0.5 ? 0 : 1,
         );
       }

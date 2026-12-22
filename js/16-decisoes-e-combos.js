@@ -854,3 +854,330 @@ F2.unshift(
     return s0(i, c, s, ch);
   };
 }
+/* ---------- deck do Doom (Doom Prevails): gatilhos que faltavam ---------- */
+RW.unshift(
+  [/^(?:[A-Z][\w'’!,.-]*\s?){1,5} — (?=[A-Z])/, ''],
+  [/\bchoose one at random\. If you discarded a card this turn, you choose one instead\.?/, 'Typhoid choice'],
+  [/\bexile cards from the top of your library until you exile a nonland card\. Put (\w+) time counters on that card\. If it doesn't have suspend, it gains suspend\.?/, 'Suspend from library $1'],
+  [/\bexile target nonland card from your graveyard with (\w+) time counters on it\. If it doesn't have suspend, it gains suspend\.?/, 'Suspend from graveyard $1'],
+  [/\b((?:you may )?draw a card for each other creature you control that shares a creature type with it)\. If you do, discard a card\.?/, 'Titan draw'],
+  [
+    /\bexile it, then exile cards from the top of your library until you exile a nonland card\. [^.]+? deals damage to each opponent equal to the difference between that spell's mana value and that nonland card's mana value\. You may cast that card without paying its mana cost\.?/,
+    'Lady Loki effect',
+  ],
+);
+RW.push(
+  [/\. It gains "[^"]*can't be sacrificed" until the end of your next turn\b/g, ''],
+  [/\bIf that spell would be put into your graveyard, exile it instead\. If you cast a spell this way, put a \+1\/\+1 counter on ~/g, 'If you do, put a +1/+1 counter on ~'],
+);
+F2.unshift(
+  [RX('black market choice'), () => ({ k: 'bmc' })],
+  [RX('typhoid choice'), () => ({ k: 'tmary' })],
+  [RX('titan draw'), () => ({ k: 'titan' })],
+  [RX('lady loki effect'), () => ({ k: 'lloki' })],
+  [RX('suspend from (library|graveyard) (\\w+)'), (m) => ({ k: 'susp', n: WNUM[m[2]] ?? +m[2], from: m[1] === 'library' ? 'lib' : 'gy' })],
+  [RX('choose one or more — • Sell Contraband — .+'), () => ({ k: 'bmc' })],
+  [RX('choose one at random\\. If you discarded a card this turn, you choose one instead\\. • Mary — .+'), () => ({ k: 'tmary' })],
+  [RX('choose one at random\\. If you discarded a card this turn, you choose one instead'), () => ({ k: 'tmary' })],
+  [RX('(?:you may )?draw a card for each other creature you control that shares a creature type with it\\. If you do, discard a card'), () => ({ k: 'titan' })],
+  [RX('draw a card for each other creature you control that shares a creature type with it'), () => ({ k: 'titan', nod: 1 })],
+  [RX('for each opponent, ~ deals (\\d+) damage to up to one target creature that player controls'), (m) => ({ k: 'tris', n: +m[1] })],
+  [
+    RX("exile cards from the top of your library until you exile a nonland card\\. Put (\\w+) time counters on that card\\. If it doesn't have suspend, it gains suspend"),
+    (m) => ({ k: 'susp', n: WNUM[m[1]] ?? +m[1], from: 'lib' }),
+  ],
+  [
+    RX("exile target nonland card from your graveyard with (\\w+) time counters on it\\. If it doesn't have suspend, it gains suspend"),
+    (m) => ({ k: 'susp', n: WNUM[m[1]] ?? +m[1], from: 'gy' }),
+  ],
+);
+{
+  const s0 = doStep0;
+  const ctypes = (b) => {
+    const t = (D(b).t.split('—')[1] || D(b).t.replace(/^.*?Creature\s*/, '')).trim().split(/\s+/).filter(Boolean);
+    if (b.cho && typeof b.cho === 'string') t.push(b.cho);
+    if (/Changeling/.test(D(b).x || '') || (D(b).kw || '').includes?.('Changeling')) t.push('*');
+    return t;
+  };
+  const shares = (a, b) => {
+    const x = ctypes(a),
+      y = ctypes(b);
+    return x.includes('*') || y.includes('*') || x.some((t) => y.includes(t));
+  };
+  const tok1 = (txt) => plan(txt, false)?.[0];
+  doStep0 = function (i, c, s, ch) {
+    if (s.k === 'bmc') {
+      const T = { k: 'tok_', st: tok1('Create a Treasure token.') },
+        M = tok1('Create a 3/2 colorless Shapeshifter creature token with changeling.');
+      const parts = { t: [T.st, { k: 'lose', n: 1 }], d: [{ k: 'draw', n: 1 }, { k: 'lose', n: 2 }], m: [M, { k: 'lose', n: 3 }] };
+      const mk = (ks, l) => ({ l, L: ks.flatMap((x) => parts[x]).filter(Boolean) });
+      const O = [
+        mk(['t', 'd', 'm'], 'Tesouro + carta + mercenário 3/2 (perde 6 de vida)'),
+        mk(['t', 'd'], 'Tesouro + carta (perde 3)'),
+        mk(['t', 'm'], 'Tesouro + mercenário (perde 4)'),
+        mk(['d', 'm'], 'Carta + mercenário (perde 5)'),
+        mk(['t'], 'Só o Tesouro (perde 1)'),
+        mk(['d'], 'Só a carta (perde 2)'),
+        mk(['m'], 'Só o mercenário (perde 3)'),
+      ];
+      const life = P(i).life,
+        bot = life > 20 ? 0 : life > 12 ? 1 : life > 6 ? 4 : 4;
+      pedeO(i, c, 'Black Market Connections: escolha um ou mais', O, bot);
+      return;
+    }
+    if (s.k === 'tmary') {
+      const O = [
+        { l: 'Mary: criar um Tesouro', L: [tok1('Create a Treasure token.')].filter(Boolean) },
+        { l: 'Typhoid Mary: comprar um card', L: [{ k: 'draw', n: 1 }] },
+        { l: 'Bloody Mary: cada oponente perde 2 e você ganha 2', L: plan('Each opponent loses 2 life and you gain 2 life.', false) || [] },
+      ];
+      if (!(P(i).ds > 0)) {
+        const k = (Math.random() * 3) | 0;
+        say(`${D(C(c.src) || c).n}: sorteou "${O[k].l}"`);
+        return runO(i, c, O[k]);
+      }
+      return pedeO(i, c, 'Typhoid Mary: você descartou neste turno, escolha um', O, 2);
+    }
+    if (s.k === 'titan') {
+      const me = C(c.src);
+      if (!me) return;
+      const n = P(i).bf.filter((x) => x !== me.id && is(C(x), 'Creature') && shares(me, C(x))).length;
+      if (!n) {
+        c.did = false;
+        return say(`${D(me).n}: nenhuma outra criatura com tipo em comum`);
+      }
+      if (s.nod) {
+        c.did = true;
+        return draw(i, n);
+      }
+      const L = [{ k: 'draw', n }, { k: 'disc', n: 1 }];
+      return pedeO(i, c, `${D(me).n}: comprar ${n} card(s) e descartar 1?`, [
+        { l: `Comprar ${n} e descartar 1`, L, did: true },
+        { l: 'Não comprar', did: false },
+      ], 0);
+    }
+    if (s.k === 'lloki') {
+      const src = C(c.src) || c,
+        sp = c.ev,
+        mv = (id) => D(C(id))?.v || 0;
+      if (!C(sp) || !S.stack.includes(sp)) return say(`${D(src).n}: a mágica já saiu da pilha`);
+      const v0 = mv(sp);
+      move(sp, C(sp).o ?? i, 'ex');
+      say(`${D(src).n} exilou ${D(C(sp)).n}`);
+      const p = P(i);
+      let got = null;
+      while (p.lib.length) {
+        const id = p.lib.at(-1);
+        move(id, i, 'ex');
+        say(`${D(C(id)).n} foi exilado`);
+        if (!is(C(id), 'Land')) {
+          got = id;
+          break;
+        }
+      }
+      if (!got) return;
+      const d = Math.abs(v0 - mv(got));
+      if (d) for (const j of foes(i)) lossL(j, d);
+      say(`${D(src).n} causou ${d} de dano a cada oponente`);
+      if (P(i).bot) {
+        say(`${p.name} conjurou ${D(C(got)).n} de graça`);
+        return cast(i, got, true);
+      }
+      return pedeO(i, c, `Conjurar ${D(C(got)).n} de graça?`, [
+        { l: 'Conjurar de graça', L: [{ k: 'susCast', id: got }] },
+        { l: 'Não conjurar', L: [] },
+      ]);
+    }
+    if (s.k === 'tris') {
+      const src = C(c.src) || c,
+        L = foes(i).flatMap((j) => P(j).bf.filter((x) => is(C(x), 'Creature')));
+      if (!L.length) return;
+      if (P(i).bot) {
+        for (const j of foes(i)) {
+          const l = P(j).bf.filter((x) => is(C(x), 'Creature'));
+          if (!l.length) continue;
+          const kill = l.filter((x) => tou(C(x)) - (C(x).dmg || 0) <= s.n);
+          const t = (kill.length ? kill : l).sort((a, b) => val(b) - val(a))[0];
+          hurt(t, s.n, src);
+        }
+        return;
+      }
+      pedeP(i, c, { l: L, n: foes(i).length, min: 0, t: `${D(src).n}: escolha até uma criatura de cada oponente (${s.n} de dano)`, op: 'trisP', a: { n: s.n } });
+      return;
+    }
+    if (s.k === 'susp') {
+      const put = (id) => {
+        if (!C(id)) return;
+        move(id, i, 'ex');
+        C(id).sus = s.n;
+        C(id).susBy = i;
+        say(`${D(C(id)).n} foi exilado com ${s.n} marcadores de tempo (suspenso)`);
+      };
+      if (s.from === 'lib') {
+        const p = P(i);
+        while (p.lib.length) {
+          const id = p.lib.at(-1);
+          if (!is(C(id), 'Land')) return put(id);
+          move(id, i, 'ex');
+          say(`${D(C(id)).n} foi exilado`);
+        }
+        return;
+      }
+      const l = P(i).gy.filter((x) => !is(C(x), 'Land'));
+      if (!l.length) return;
+      if (P(i).bot) return put(l.sort((a, b) => (D(C(b)).v || 0) - (D(C(a)).v || 0))[0]);
+      pedeP(i, c, { l, n: 1, min: 1, t: 'Qual card do cemitério suspender?', op: 'suspP', a: { n: s.n } });
+      return;
+    }
+    return s0(i, c, s, ch);
+  };
+}
+OPS.trisP = (i, c, l, a) => {
+  const seen = new Set(),
+    src = C(c.src) || c;
+  for (const x of l || []) {
+    const j = where(x)?.[0];
+    if (j == null || seen.has(j)) continue;
+    seen.add(j);
+    hurt(x, a.n, src);
+  }
+};
+OPS.suspP = (i, c, l, a) => {
+  const id = l?.[0];
+  if (!C(id)) return;
+  move(id, i, 'ex');
+  C(id).sus = a.n;
+  C(id).susBy = i;
+  say(`${D(C(id)).n} foi exilado com ${a.n} marcadores de tempo (suspenso)`);
+};
+/* suspender: na manutenção tira um marcador; no último, conjura de graça */
+{
+  const f0 = fire;
+  fire = function (ev, x) {
+    const r = f0.apply(this, arguments);
+    if (ev === 'upkeep' && x && x.p != null) {
+      const i = x.p;
+      for (const id of [...(P(i)?.ex || [])]) {
+        const cd = C(id);
+        if (!cd || !(cd.sus > 0)) continue;
+        cd.sus--;
+        say(`${D(cd).n}: saiu um marcador de tempo (faltam ${cd.sus})`);
+        if (cd.sus > 0) continue;
+        delete cd.sus;
+        const go = () => {
+          if (where(id)?.[1] !== 'ex') return;
+          if (is(cd, 'Land')) return;
+          say(`${P(i).name} conjurou ${D(cd).n} de graça (suspender)`);
+          cast(i, id, true);
+          if (is(cd, 'Creature')) cd.susHaste = 1;
+        };
+        if (P(i).bot) go();
+        else
+          pedeO(i, { id, src: id, k: cd.k, o: i }, `${D(cd).n} perdeu o último marcador. Conjurar de graça?`, [
+            { l: 'Conjurar de graça', L: [{ k: 'susCast', id }] },
+            { l: 'Não conjurar', L: [] },
+          ]);
+      }
+    }
+    return r;
+  };
+  const s1 = doStep0;
+  doStep0 = function (i, c, s, ch) {
+    if (s.k === 'susCast') {
+      const cd = C(s.id);
+      if (cd && where(s.id)?.[1] === 'ex') {
+        say(`${P(i).name} conjurou ${D(cd).n} de graça (suspender)`);
+        cast(i, s.id, true);
+        if (is(cd, 'Creature')) cd.susHaste = 1;
+      }
+      return;
+    }
+    return s1(i, c, s, ch);
+  };
+}
+/* Archnemesis (aura num oponente) e Endless Ranks of HYDRA (volta do cemitério) */
+RW.push([/\s*Whenever your commander enters or attacks, you may pay \{1\}\{B\}\. If you do, return this card from your graveyard to your hand\.?/g, '']);
+F2.unshift([RX('(?:you may )?attach (?:~|this Aura) to that player'), () => ({ k: 'archAtt' })]);
+{
+  const isArch = (id) => C(id) && D(C(id)).n === 'Archnemesis';
+  const setEp = (id, j) => {
+    C(id).ep = j;
+    say(`Archnemesis agora encanta ${P(j).name}`);
+  };
+  const s0 = doStep0;
+  doStep0 = function (i, c, s, ch) {
+    if (s.k === 'archAtt') {
+      const id = c.src,
+        j = S.act;
+      if (!isArch(id) || j == null || j === i || P(j)?.team === P(i).team) return;
+      if (C(id).ep === j) return;
+      if (P(i).bot) return setEp(id, j);
+      return pedeO(i, c, `Passar Archnemesis para ${P(j).name}?`, [
+        { l: 'Passar', L: [{ k: 'archSet', id, j }] },
+        { l: 'Deixar onde está', L: [] },
+      ]);
+    }
+    if (s.k === 'archSet') return isArch(s.id) && setEp(s.id, s.j);
+    if (s.k === 'toHand') {
+      if (C(s.id) && where(s.id)?.[1] === 'gy') {
+        move(s.id, i, 'hand');
+        say(`${D(C(s.id)).n} voltou do cemitério para a mão`);
+      }
+      return;
+    }
+    return s0(i, c, s, ch);
+  };
+  OPS.archP = (i, c, l) => {
+    const t = l?.[0];
+    if (t && /^p\d/.test(t)) setEp(c.src, +t[1]);
+  };
+  const f0 = fire;
+  fire = function (ev, x = {}) {
+    const r = f0.apply(this, arguments);
+    try {
+      if (ev === 'enter' && x.c && isArch(x.c.id) && C(x.c.id).ep == null) {
+        const i = where(x.c.id)?.[0],
+          F = foes(i);
+        if (i != null && F.length) {
+          if (P(i).bot) setEp(x.c.id, F.sort((a, b) => P(a).life - P(b).life)[0]);
+          else pedeP(i, { src: x.c.id, id: x.c.id, k: x.c.k, o: i }, { l: F.map((j) => 'p' + j), n: 1, min: 1, t: 'Archnemesis: qual oponente encantar?', op: 'archP' });
+        }
+      }
+      if (ev === 'attackp' && x.ids?.length) {
+        const i = x.p;
+        for (const id of P(i).bf)
+          if (isArch(id) && C(id).ep != null && x.ids.some((a) => S.att?.[a] === C(id).ep)) pushT(C(id), i, 'that player loses 2 life. You draw a card and gain 2 life.', { t: C(id).ep });
+      }
+      if ((ev === 'attack' || ev === 'enter') && x.c?.cmd) {
+        const i = where(x.c.id)?.[0];
+        for (const g of i == null ? [] : [...P(i).gy]) {
+          if (!C(g) || D(C(g)).n !== 'Endless Ranks of HYDRA') continue;
+          const o = { l: 'Pagar {1}{B} e voltar para a mão', pay: '{1}{B}', L: [{ k: 'toHand', id: g }] };
+          const cc = { src: g, id: g, k: C(g).k, o: i };
+          if (P(i).bot) {
+            if (payM(i, costOf('{1}{B}'))) runO(i, cc, o);
+          } else if (payM(i, costOf('{1}{B}'))) pedeO(i, cc, 'Endless Ranks of HYDRA: pagar {1}{B} para voltar para a mão?', [o, { l: 'Não', L: [] }]);
+        }
+      }
+    } catch (e) {
+      console.warn(e);
+    }
+    return r;
+  };
+}
+/* proteção: efeito sem filtro de conjunto não quebra a pilha */
+{
+  const sL0 = setL;
+  setL = function (i, c, q) {
+    if (!q) {
+      console.warn('setL sem filtro:', D(C(c?.src) || c)?.n);
+      return [];
+    }
+    return sL0(i, c, q);
+  };
+}
+/* a mesa não usa kicker nem convocar: essas partes nunca acontecem (Batroc sem kicker, Lethal Scheme sem convocar) */
+F2.unshift(
+  [RX("(?:~|it|he|she) deals damage equal to (?:its|his|her) power to each of up to X targets, where X is the number of times (?:~|it|he|she) was kicked"), () => ({ k: 'nada' })],
+  [RX('each creature that convoked ~ connives'), () => ({ k: 'nada' })],
+);
