@@ -5899,7 +5899,7 @@ dialog [data-vn]:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px
   position: fixed; inset: 0; z-index: 50;
   background: #10040acc;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding: 16px 16px 0; gap: 12px; overflow: auto; overscroll-behavior: contain;
+  padding: 16px 16px 0; gap: 12px; overflow: auto; overflow-x: hidden; overscroll-behavior: contain;
 }
 #vcz > .vcz-in { margin-top: auto; }
 #vcz > .vcz-nav { margin-bottom: auto; position: sticky; bottom: 0; padding: 10px 8px 14px; width: calc(100% + 32px); background: #10040af0; }
