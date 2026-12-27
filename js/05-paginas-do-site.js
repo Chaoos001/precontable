@@ -17,14 +17,14 @@ const img = (u) => (u ? `<img src="${esc(u)}" alt="" loading="lazy">` : '');
 /* arte e cores dos comandantes: três chamadas, guardadas no navegador */
 function arts() {
   return (artP ??= (async () => {
-    const need = [...new Set(PD.flatMap((d) => d[2]))].filter((i) => !ART[key(PC[i][0])]);
+    const need = [...new Set(PD.flatMap((d) => d[2]))].filter((i) => !ART[key(PC[i][0])] || ART[key(PC[i][0])].nau);
     for (let i = 0; i < need.length; i += 75) {
       try {
         const r = await fetch('https://api.scryfall.com/cards/collection', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            identifiers: need.slice(i, i + 75).map((x) => ({ set: PC[x][1], collector_number: PC[x][2] })),
+            identifiers: need.slice(i, i + 75).map((x) => (PC[x][1] ? { set: PC[x][1], collector_number: PC[x][2] } : { name: PC[x][0] })),
           }),
         });
         if (!r.ok) throw 0;

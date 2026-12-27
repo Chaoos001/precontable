@@ -741,7 +741,7 @@ const MX = {
 {
   const s0 = sheet;
   sheet = function (m, id) {
-    if (innerWidth <= 820 || innerHeight <= 520) return s0(m, id);
+    if (menuSheet()) return s0(m, id);
     const c = C(id),
       d = D(c),
       w = where(id),

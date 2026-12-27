@@ -382,6 +382,12 @@ const sym = (t) =>
   );
 /* folha da carta */
 let mxy = [0, 0];
+/* celular/tablet: sempre o painel de baixo. No iPhone, com a página afastada pelo zoom, innerWidth pode passar de 820 mesmo na tela pequena. */
+const menuSheet = () =>
+  innerWidth <= 820 ||
+  innerHeight <= 520 ||
+  matchMedia('(max-width: 820px), (max-height: 520px), (pointer: coarse)').matches ||
+  !!document.getElementById('game')?.classList.contains('mv');
 function sheet(m, id) {
   const c = C(id),
     d = D(c),
@@ -437,7 +443,7 @@ function sheet(m, id) {
     `<div class="sp"><span>${t}</span>${has1(a) ? `<button data-m="${a}" aria-label="Tirar ${t}">−</button>` : ''}<b>${v}</b><button data-m="${z}" aria-label="Pôr ${t}">+</button></div>`;
   const more = ['kwm', 'an', c.mf ? '' : 'flip', 'copy', 'ctrl'].map((k) => b(k)).join('');
   m.innerHTML = `<div class="sh"><button data-m="see" class="sc" tabindex="-1" aria-label="Ampliar a carta" style="--cw:62px">${cardH(id, { still: 1 }).replace(' tap', '')}</button><div><h3>${esc(d.n)}</h3><p>${esc(d.t)}</p>${pt ? `<strong>${pt}</strong>` : ''}<button data-m="see" class="lk">Ver carta grande</button></div></div>${(c.mk || []).map((q) => `<p class="mkt"><strong>${esc(q.n)}, de ${esc(P(q.i).name)}:</strong> when ${esc(q.c.replace('~', 'this creature'))}, ${esc(q.e)}</p>`).join('')}${ab}${pr ? `<div class="sg">${pr}</div>` : ''}${mv ? `<h4>Mover para</h4><div class="sm">${mv}</div>` : ''}${bf ? `<h4>Contadores</h4>${st('+1/+1', c.pp || 0, 'm1', 'p1')}${st(d.t.includes('Planeswalker') ? 'Lealdade' : 'Outros', c.ct || 0, 'c0', 'c1')}${is(c, 'Creature') ? st('Dano', c.dmg || 0, 'd0', 'd1') : ''}` : ''}${tg ? `<details ${unk(d).length ? 'open' : ''}><summary>Disparar um gatilho</summary>${tg}</details>` : ''}${more ? `<details><summary>Mais ações</summary>${more}</details>` : ''}`;
-  m.className = innerWidth <= 820 || innerHeight <= 520 ? 'bs' : '';
+  m.className = menuSheet() ? 'bs' : '';
   m.querySelectorAll('details').forEach((d) =>
     d.addEventListener('toggle', () => {
       if (m.className === 'bs') {

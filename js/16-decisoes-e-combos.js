@@ -1181,3 +1181,50 @@ F2.unshift(
   [RX("(?:~|it|he|she) deals damage equal to (?:its|his|her) power to each of up to X targets, where X is the number of times (?:~|it|he|she) was kicked"), () => ({ k: 'nada' })],
   [RX('each creature that convoked ~ connives'), () => ({ k: 'nada' })],
 );
+/* comandante: quando iria para cemitério, exílio, mão ou grimório, o dono escolhe se vai para a zona de comando.
+   Bot: cemitério, exílio e grimório → zona de comando; mão → fica na mão (recoloca sem imposto). */
+{
+  const ZN = { gy: 'o cemitério', ex: 'o exílio', hand: 'a mão', lib: 'o grimório' };
+  const m0 = move;
+  move = function (id, i, z, ...r) {
+    const c = C(id),
+      w = where(id);
+    if (!c?.cmd || !w || w[1] === 'cmd' || w[1] === z || !ZN[z] || !S?.pl?.length || S._cmdSkip) return m0(id, i, z, ...r);
+    const o = c.o;
+    if (P(o)?.bot) {
+      if (z === 'hand') return m0(id, i, z, ...r);
+      say(`${D(c).n} iria para ${ZN[z]} e volta para a zona de comando`);
+      return m0(id, i, 'cmd', ...r);
+    }
+    S._cmdAsk = 1;
+    let res;
+    try {
+      res = m0(id, i, z, ...r);
+    } finally {
+      delete S._cmdAsk;
+    }
+    if (where(id)?.[1] === z)
+      pedeO(o, { id, src: id, k: c.k, o }, `${D(c).n} foi para ${ZN[z]}. Mandar para a zona de comando?`, [
+        { l: 'Zona de comando', L: [{ k: 'toCmd', id, z }] },
+        { l: `Deixar n${ZN[z].slice(0, 1) === 'o' ? 'o' : 'a'} ${ZN[z].slice(2)}`, L: [] },
+      ]);
+    return res;
+  };
+  const s0 = doStep0;
+  doStep0 = function (i, c, s, ch) {
+    if (s.k === 'toCmd') {
+      const cd = C(s.id);
+      if (cd && where(s.id)?.[1] === s.z) {
+        S._cmdSkip = 1;
+        try {
+          m0(s.id, cd.o, 'cmd');
+        } finally {
+          delete S._cmdSkip;
+        }
+        say(`${D(cd).n} voltou para a zona de comando`);
+      }
+      return;
+    }
+    return s0(i, c, s, ch);
+  };
+}

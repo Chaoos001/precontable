@@ -1636,7 +1636,8 @@ function doStep0(i, c, s, ch) {
         n = D(C(ch)).n;
       move(ch, o, 'lib');
       shuffle(P(o).lib);
-      say(`${n} foi embaralhada no grimório de ${P(o).name}`);
+      if (where(ch)?.[1] === 'lib') say(`${n} foi embaralhada no grimório de ${P(o).name}`);
+      else say(`${P(o).name} embaralhou o grimório`);
       if (s.d) return draw(o, s.d);
       const t = P(o).lib.at(-1);
       if (t) {

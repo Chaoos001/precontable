@@ -82,7 +82,7 @@ function move(id, i, z, bottom, mf) {
   }
   if (z !== 'bf') i = c.o;
   const z0 = z;
-  if (c.cmd && (z === 'gy' || z === 'ex') && w[1] !== 'cmd') {
+  if (c.cmd && !S._cmdAsk && (z === 'gy' || z === 'ex') && w[1] !== 'cmd') {
     z = 'cmd';
     say(D(c).n + ' volta para a zona de comando');
   }
