@@ -5889,3 +5889,41 @@ body.mvb {
 
 .tra{display:block;font-size:12px;opacity:.75;margin:0 0 6px;white-space:normal}
 .pto{white-space:pre-wrap}
+/* Ver carta grande nas listas dos precons */
+dialog .grid.dk { --cw: 132px; }
+dialog [data-vn] { cursor: zoom-in; transition: transform .12s; }
+dialog [data-vn]:hover { transform: translateY(-3px); }
+dialog [data-vn]:focus-visible { outline: 3px solid #ffd76a; outline-offset: 2px; }
+.vdica { opacity: .8; font-size: 13px; margin: 4px 0 0; }
+#vcz {
+  position: fixed; inset: 0; z-index: 50;
+  background: #10040acc;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding: 16px 16px 0; gap: 12px; overflow: auto; overscroll-behavior: contain;
+}
+#vcz > .vcz-in { margin-top: auto; }
+#vcz > .vcz-nav { margin-bottom: auto; position: sticky; bottom: 0; padding: 10px 8px 14px; width: calc(100% + 32px); background: #10040af0; }
+.vcz-in {
+  display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center;
+  background: var(--deep); border-radius: 16px; padding: 18px; max-width: 900px; width: 100%;
+}
+.vcz-img img, .vcz-sem {
+  width: min(340px, 82vw); aspect-ratio: 63/88; border-radius: 4.8%/3.5%; display: block;
+  box-shadow: 0 10px 30px #0008; background: #ddd;
+}
+.vcz-sem { display: grid; place-items: center; color: #444; }
+.vcz-tx { flex: 1 1 260px; font-size: 16px; line-height: 1.5; }
+.vcz-tx h2 { margin: 0 0 4px; }
+.vcz-m { margin: 0; opacity: .8; }
+.vcz-t { margin: 2px 0 10px; font-style: italic; opacity: .9; }
+.vcz-pt { font-weight: 700; }
+.vcz-av { font-size: 13px; background: #ffd76a22; border-left: 3px solid #ffd76a; padding: 6px 8px; }
+.vcz-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.vcz-nav span { color: #fff; min-width: 70px; text-align: center; }
+@media (max-width: 560px) {
+  dialog .grid.dk { --cw: calc((94vw - 64px) / 3); }
+  .vcz-img img, .vcz-sem { width: min(240px, 62vw, 32vh); }
+  .vcz-nav button { padding: 8px 10px; }
+  .vcz-in { padding: 14px; gap: 12px; }
+  .vcz-tx { font-size: 15px; }
+}
