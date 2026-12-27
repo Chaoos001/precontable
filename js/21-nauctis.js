@@ -375,3 +375,250 @@ F2.unshift(
     return r;
   };
 }
+/* ---------- Nauctis: mecânicas novas (Eminence, Flow, schooling, dive) e cartas novas ---------- */
+RW.unshift(
+  [/\s*This ability triggers only if ~ is in the command zone or on the battlefield\.?/g, ''],
+  [/\bchoose target creature card in your graveyard that was discarded this turn\. Put that card onto the battlefield\. It gains haste and decayed\.?/g, 'nauctis onslaught.'],
+  [/\byou may discard all the cards in your hand\. If you do, draw that many cards\.?/g, 'discard your hand, then draw that many cards.'],
+  [/\buntil end of turn, each non-Shark creature loses all abilities and becomes a green Worm creature with base power and toughness 0\/1\.?/g, 'nauctis chum.'],
+  [/\bchoose a player\. They put two \+1\/\+1 counters on each creature they control\. Choose a second player to draw two cards\. Then choose a third player to create three Treasure tokens\.?/g, 'nauctis cephalo.'],
+  [/\byou and the attacking player each create a Treasure token\.?/g, 'nauctis covenant.'],
+  [/\bcreatures that player controls are goaded until end of combat\.?/g, 'nauctis ruptra.'],
+  [/\s*(?:When you cast ~, )?copy it for each mana from a Treasure spent to cast it\. You may choose new targets for the copies\.?/g, ' nauctis lure.'],
+  [/\bif mana from a Treasure was spent to cast it, put a \+1\/\+1 counter on ~\.?/g, 'nauctis hulldown.'],
+  [/\bif ~ is tapped, look at the top six cards of your library\..+$/g, 'nauctis hanno.'],
+  [/\byou may tap an untapped Merfolk you control\. If you do, ~ dives\.?/g, 'nauctis dive.'],
+  [/\byou may tap two untapped Merfolk you control\. When you do, target creature gains myriad until end of turn\.?/g, 'nauctis myriad.'],
+  [/\bfor each player, choose up to one target noncreature artifact or noncreature enchantment that player controls\. Turn those permanents face down\. They're Island lands\.?/g, 'nauctis wildwater.'],
+  [/\byou may reselect which player or permanent target attacking creature is attacking\. You may have that creature dive\.?/g, 'nauctis dive.'],
+  [/\beach player may put a \+1\/\+1 counter on an untapped creature they control\. If a player does, that creature dives and that player can't attack you or permanents you control until your next turn\.?/g, 'nauctis pinneon.'],
+  [/(?:~|\bthat creature|\bthis creature|\bit) dives\.?/gi, 'nauctis dive.'],
+  [/\bThat creature dives\.?/g, 'nauctis dive.'],
+  [/\battach it to target Merfolk creature you control\. nauctis dive\./g, 'attach ~ to target Merfolk creature you control.'],
+  [/\beach player returns all creature cards that share a creature type with their commander from their graveyard to the battlefield\.?/gi, 'nauctis rally.'],
+  [/\bthat player chooses a creature card in their graveyard\. Put that card onto the battlefield under your control\.?/g, 'nauctis lodea.'],
+  [/\bput the top card of your library into your hand\. Each player loses life equal to that card's mana value\.?/g, 'nauctis deepdrinker.'],
+  [/\bcreate a token that's a copy of another target sea monster you control\.?/g, 'nauctis beckon.'],
+  [/^Choose one\. If your commander's mana value is 5 or greater, you may choose two instead —/gm, 'Choose one —'],
+  [/\breturn target sea monster card from your graveyard to the battlefield\.?/gi, 'return target sea monster creature card from your graveyard to the battlefield.'],
+  [/\byou mill a card\. You may put a creature card milled this way onto the battlefield\.?/g, 'nauctis vivien.'],
+  [/\btarget player shuffles their graveyard into their library\.?/gi, 'nauctis gyshuffle.'],
+  [/\byou may remove all counters from ~\. If one or more counters are removed this way, draw that many cards and add that much \{U\}\.?/g, 'nauctis spiny.'],
+  [/\bdestroy all creatures with mana value less than X, where X is the greatest mana value among your commanders\. You gain X life\.?/gi, 'nauctis drown.'],
+  [/\btarget player mills cards equal to the amount of mana spent to cast it\.?/g, 'nauctis relic.'],
+);
+for (const w of ['onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', 'hulldown', 'hanno', 'dive', 'myriad', 'wildwater', 'pinneon', 'rally', 'lodea', 'deepdrinker', 'beckon', 'vivien', 'gyshuffle', 'spiny', 'drown', 'relic'])
+  F2.unshift([RX('nauctis ' + w), () => ({ k: 'nau2', w })]);
+{
+  const s0 = doStep0;
+  const crs = (j) => P(j).bf.filter((x) => is(C(x), 'Creature'));
+  const typs = (b) => ((D(b).t.split('—')[1] || '').trim().split(/\s+/)).filter((z) => /^[A-Z]/.test(z));
+  const cmdsOf = (j) => Object.values(S.cards).filter((b) => b.cmd && (b.ow ?? b.o) === j);
+  const tokT = (j, n) => s0(j, { id: 'nau', k: '', src: null }, { k: 'tok', q: n, tap: false, n: 'Treasure' }, null);
+  doStep0 = function (i, c, s, ch) {
+    if (s.k !== 'nau2') return s0.apply(this, arguments);
+    const src = C(c.src) || c,
+      nm = D(src)?.n || '';
+    switch (s.w) {
+      case 'onslaught': {
+        const l = P(i).gy.filter((x) => is(C(x), 'Creature') && C(x).dsT === S.turn);
+        const id = [...l].sort((a, b) => (D(C(b)).v || 0) - (D(C(a)).v || 0))[0];
+        if (!id) return say(`${nm}: nenhuma criatura descartada neste turno no cemitério`);
+        move(id, i, 'bf');
+        const b = C(id);
+        if (b) {
+          b.eot = addE(b.eot, 0, 0, ['Haste']);
+          b.decay = 1;
+        }
+        return say(`${nm}: ${D(b).n} voltou com ímpeto e decayed (é sacrificada no fim do combate em que atacar)`);
+      }
+      case 'chum': {
+        for (const j of S.pl.keys())
+          for (const x of crs(j)) {
+            const b = C(x);
+            if (/\bShark\b/.test(D(b).t)) continue;
+            b.eot = addE(b.eot, -pow(b), 1 - tou(b), []);
+            b.nab = S.turn;
+          }
+        return say(`${nm}: toda criatura que não é Tubarão vira Verme 0/1 sem habilidades até o fim do turno`);
+      }
+      case 'cephalo': {
+        const o = foes(i).filter((j) => !P(j).out).sort((a, b) => P(a).life - P(b).life);
+        P(i).bf.map(C).filter((b) => is(b, 'Creature')).forEach((b) => (b.pp = (b.pp || 0) + 2));
+        const d = o[0] ?? i,
+          t = o[1] ?? o[0] ?? i;
+        draw(d, 2);
+        tokT(t, 3);
+        return say(`${nm}: marcadores +1/+1 para ${P(i).name}, ${P(d).name} comprou 2 e ${P(t).name} criou 3 Tesouros`);
+      }
+      case 'covenant': {
+        tokT(i, 1);
+        if (S.act !== i) tokT(S.act, 1);
+        return say(`${nm}: ${P(i).name} e ${P(S.act).name} criaram um Tesouro`);
+      }
+      case 'ruptra': {
+        const j = S.act;
+        if (j === i) return;
+        crs(j).forEach((x) => (C(x).goad = i));
+        return say(`${nm}: as criaturas de ${P(j).name} estão provocadas neste combate`);
+      }
+      case 'lure':
+        return say(`${nm}: cópias por mana de Tesouro não são contadas pelo site (aplique à mão se pagou com Tesouro)`);
+      case 'hulldown':
+        return say(`${nm}: o site não rastreia mana de Tesouro gasta pelo oponente; coloque o marcador à mão se for o caso`);
+      case 'hanno': {
+        if (!src.tap) return say(`${nm} não está virado: nada acontece`);
+        return pushT(src, i, 'look at the top six cards of your library. You may put a Merfolk permanent card with mana value 3 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.', {}, 1);
+      }
+      case 'dive':
+        return say(`${nm}: "dive" (mergulhar) — a regra dessa palavra ainda não foi revelada, então não tem efeito no site por enquanto`);
+      case 'myriad':
+        return say(`${nm}: myriad ainda não é automático no site`);
+      case 'pinneon': {
+        for (const j of S.pl.keys()) {
+          if (P(j).out) continue;
+          const b = P(j).bf.map(C).filter((x) => is(x, 'Creature') && !x.tap).sort((a, b) => pow(b) - pow(a))[0];
+          if (!b) continue;
+          if (j !== i && !P(j).bot) continue;
+          b.pp = (b.pp || 0) + 1;
+          if (j !== i) (P(j).noAtt ??= {})[i] = S.turn;
+          say(`${P(j).name} colocou um marcador +1/+1 em ${D(b).n}`);
+        }
+        return;
+      }
+      case 'wildwater': {
+        for (const j of foes(i)) {
+          const b = P(j)
+            .bf.map(C)
+            .filter((x) => /Artifact|Enchantment/.test(D(x).t) && !/Creature/.test(D(x).t) && !x.cmd)
+            .sort((a, b) => (D(b).v || 0) - (D(a).v || 0))[0];
+          if (!b || !DB.island) continue;
+          const n0 = D(b).n;
+          b.k0 = b.k;
+          b.k = 'island';
+          delete b.eq;
+          say(`${nm}: ${n0} de ${P(j).name} foi virada para baixo e agora é uma Ilha`);
+        }
+        return;
+      }
+      case 'rally': {
+        for (const j of S.pl.keys()) {
+          if (P(j).out) continue;
+          const T = new Set(cmdsOf(j).flatMap(typs));
+          const l = P(j).gy.filter((x) => is(C(x), 'Creature') && typs(C(x)).some((z) => T.has(z)));
+          for (const x of l) move(x, j, 'bf');
+          if (l.length) say(`${P(j).name} devolveu ${l.length} criatura(s) do cemitério`);
+        }
+        return;
+      }
+      case 'lodea': {
+        const j = S.act;
+        if (j === i) return;
+        const id = [...P(j).gy].filter((x) => is(C(x), 'Creature')).sort((a, b) => (D(C(a)).v || 0) - (D(C(b)).v || 0))[0];
+        if (!id) return say(`${P(j).name} não tem criatura no cemitério`);
+        move(id, i, 'bf');
+        return say(`${P(j).name} escolheu ${D(C(id)).n}; ela entrou sob o controle de ${P(i).name}`);
+      }
+      case 'deepdrinker': {
+        const id = P(i).lib[P(i).lib.length - 1];
+        if (!id) return;
+        const v = D(C(id)).v || 0;
+        move(id, i, 'hand');
+        for (const j of S.pl.keys()) if (!P(j).out && v) lossL(j, v);
+        return say(`${nm}: ${P(i).name} pôs ${D(C(id)).n} na mão; cada jogador perdeu ${v} de vida`);
+      }
+      case 'beckon': {
+        const id = P(i).bf.filter((x) => x !== src.id && is(C(x), 'Creature') && SEAM.test(D(C(x)).t)).sort((a, b) => pow(C(b)) - pow(C(a)))[0];
+        if (!id) return say(`${nm}: nenhum outro monstro marinho para copiar`);
+        return s0(i, c, { k: 'copy', cq: 1, tap: false, tg: { o: false, q: 1, x: false, f: 'creature', w: ' you control' } }, id);
+      }
+      case 'vivien': {
+        const id = P(i).lib[P(i).lib.length - 1];
+        if (!id) return;
+        move(id, i, 'gy');
+        if (is(C(id), 'Creature')) {
+          move(id, i, 'bf');
+          return say(`${nm}: triturou ${D(C(id)).n} e pôs no campo`);
+        }
+        return say(`${nm}: triturou ${D(C(id)).n}`);
+      }
+      case 'gyshuffle': {
+        const l = [...P(i).gy];
+        for (const x of l) move(x, i, 'lib');
+        shuffle(P(i).lib);
+        return say(`${P(i).name} embaralhou o cemitério no grimório (${l.length} cards)`);
+      }
+      case 'spiny': {
+        const n = (src.pp || 0) + (src.ct || 0);
+        if (!n) return;
+        if (P(i).bot && n < 2) return;
+        src.pp = 0;
+        src.ct = 0;
+        draw(i, n);
+        P(i).pool ??= {};
+        P(i).pool.U = (P(i).pool.U || 0) + n;
+        return say(`${nm}: removeu ${n} marcador(es), comprou ${n} e adicionou ${n} {U}`);
+      }
+      case 'drown': {
+        const X = Math.max(0, ...cmdsOf(i).map((b) => D(b).v || 0));
+        let k = 0;
+        for (const j of S.pl.keys())
+          for (const x of crs(j))
+            if ((D(C(x)).v || 0) < X && !/Indestructible/.test(D(C(x)).x + (C(x).eot?.kw || []).join())) {
+              move(x, C(x).ow ?? where(x)[0], 'gy');
+              k++;
+            }
+        gain(i, X);
+        return say(`${nm}: X = ${X}; ${k} criatura(s) destruída(s) e ${P(i).name} ganhou ${X} de vida`);
+      }
+      case 'relic': {
+        const n = c.amt || D(C(c.ev) || {}).v || 0,
+          j = foes(i).filter((x) => !P(x).out).sort((a, b) => P(a).lib.length - P(b).lib.length)[0] ?? i;
+        for (const x of P(j).lib.slice(-n)) move(x, j, 'gy');
+        return say(`${nm}: ${P(j).name} triturou ${n}`);
+      }
+    }
+  };
+}
+/* Eminence: o comandante na zona de comando também dispara; Flow: após descartar, +1/+1 */
+{
+  const f0 = fire;
+  fire = function (ev, x = {}) {
+    if (S && !S.mull && !S.over && ev !== 'disc' && ev !== 'cycle') {
+      const h = [];
+      for (const p of S.pl) for (const id of p.cmd || []) if (C(id) && /^Eminence\b/m.test(D(C(id)).x || '')) h.push(id);
+      if (h.length) x = { ...x, host: [...(x.host || []), ...h] };
+    }
+    if (ev === 'disc' && x.c && x.p != null && S.turn != null) x.c.dsT = S.turn;
+    const r = f0.call(this, ev, x);
+    if (ev === 'cycle' && x.c && /^Flow \{/m.test(D(x.c).x || '') && P(x.p).bf.some((id) => is(C(id), 'Creature')))
+      pushT(x.c, x.p, 'put a +1/+1 counter on target creature you control.', {}, 1);
+    return r;
+  };
+  const a0 = acts;
+  acts = function (d) {
+    const o = a0(d);
+    if (d && /^Flow \{/m.test(d.x || '') && !o.some((a) => a.flow)) {
+      const m = d.x.match(/^Flow ((?:\{[^}]+\})+)/m);
+      o.push({ hand: 1, m: m[1], cy: '', flow: 1, l: 'Flow ' + m[1] });
+    }
+    return o;
+  };
+}
+/* schooling (Bala): ao conjurar mágica, bots removem um marcador de uma criatura para criar Peixe 1/1 */
+{
+  const f0 = fire;
+  fire = function (ev, x = {}) {
+    const r = f0.apply(this, arguments);
+    if (ev === 'cast' && x.p != null && P(x.p)?.bf.some((id) => C(id) && D(C(id)).n === 'Bala, Hammer of Halsia')) {
+      const i = x.p,
+        b = P(i).bf.map(C).find((z) => is(z, 'Creature') && !z.tok && (z.pp || 0) > 1 && D(z).n !== 'Bala, Hammer of Halsia');
+      if (b && P(i).bot) {
+        b.pp--;
+        pushT(b, i, 'create a 1/1 blue Fish creature token.', {}, 1);
+      }
+    }
+    return r;
+  };
+}
+if (NAUC['Envelop in Darkness']) NAUC['Envelop in Darkness'].x = NAUC['Envelop in Darkness'].x.replace("Choose one. If your commander's mana value is 5 or greater, you may choose two instead —", 'Choose one —') + "\n(Se o valor de mana do seu comandante for 5 ou mais, a carta permite escolher dois modos; no site escolha um e aplique o segundo à mão.)";
