@@ -70,3 +70,19 @@
     g?.addEventListener('close', fecha);
   }
 }
+/* Atualização automática: se o site publicou versão nova, recarrega (ou avisa, se houver partida aberta) */
+{
+  const vNow = (document.querySelector('script[src*="22-ver-carta-lista"]')?.src.match(/v=([\w.-]+)/) || [])[1];
+  const checa = async () => {
+    try {
+      const t = await (await fetch(location.pathname + '?nv=' + Date.now(), { cache: 'no-store' })).text();
+      const v = (t.match(/22-ver-carta-lista\.js\?v=([\w.-]+)/) || [])[1];
+      if (!v || !vNow || v === vNow) return;
+      const jogando = !!document.getElementById('game') && !document.getElementById('game').hidden && document.getElementById('game').offsetParent !== null;
+      if (!jogando && !document.getElementById('dlg')?.open) return location.reload();
+      if (typeof toast === 'function') toast('Saiu uma versão nova do site. Recarregue a página quando puder (sua partida fica salva).');
+    } catch {}
+  };
+  setTimeout(checa, 4000);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checa());
+}
