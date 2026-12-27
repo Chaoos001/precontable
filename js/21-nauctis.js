@@ -402,6 +402,7 @@ const nauSurface = (b) => {
 }
 /* ---------- Nauctis: mecânicas novas (Eminence, Flow, schooling, dive) e cartas novas ---------- */
 RW.unshift(
+  [/\bput a \+1\/\+1 counter on ~\. Then he deals X damage to each opponent, where X is the number of \+1\/\+1 counters on him\. Each player creates X Treasure tokens\.?/g, 'nauctis gallorte.'],
   [/\battach it to target Merfolk creature you control\. That creature dives\.?/g, 'nauctis gyreblade.'],
   [/\s*This ability triggers only if ~ is in the command zone or on the battlefield\.?/g, ''],
   [/\bchoose target creature card in your graveyard that was discarded this turn\. Put that card onto the battlefield\. It gains haste and decayed\.?/g, 'nauctis onslaught.'],
@@ -434,7 +435,7 @@ RW.unshift(
   [/\bdestroy all creatures with mana value less than X, where X is the greatest mana value among your commanders\. You gain X life\.?/gi, 'nauctis drown.'],
   [/\btarget player mills cards equal to the amount of mana spent to cast it\.?/g, 'nauctis relic.'],
 );
-for (const w of ['gyreblade', 'diveself', 'divethat', 'diveeq', 'swordsmer', 'tideturner', 'onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', 'hulldown', 'hanno', 'dive', 'myriad', 'wildwater', 'pinneon', 'rally', 'lodea', 'deepdrinker', 'beckon', 'vivien', 'gyshuffle', 'spiny', 'drown', 'relic'])
+for (const w of ['gallorte', 'gyreblade', 'diveself', 'divethat', 'diveeq', 'swordsmer', 'tideturner', 'onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', 'hulldown', 'hanno', 'dive', 'myriad', 'wildwater', 'pinneon', 'rally', 'lodea', 'deepdrinker', 'beckon', 'vivien', 'gyshuffle', 'spiny', 'drown', 'relic'])
   F2.unshift([RX('nauctis ' + w), () => ({ k: 'nau2', w })]);
 {
   const s0 = doStep0;
@@ -503,6 +504,14 @@ for (const w of ['gyreblade', 'diveself', 'divethat', 'diveeq', 'swordsmer', 'ti
       case 'divethat': {
         const b = (ch && C(ch) && is(C(ch), 'Creature') ? C(ch) : null) || (c.ev && C(c.ev) && is(C(c.ev), 'Creature') ? C(c.ev) : null) || (src.at && C(src.at)) || null;
         return b ? nauDive(b) : say(`${nm}: nenhuma criatura para mergulhar`);
+      }
+      case 'gallorte': {
+        if (where(src.id)?.[1] === 'bf') src.pp = (src.pp || 0) + 1;
+        const n = src.pp || 0;
+        if (!n) return say(`${nm}: sem marcadores +1/+1, nada acontece`);
+        for (const j of foes(i)) if (!P(j).out) lossL(j, n);
+        for (const j of S.pl.keys()) if (!P(j).out) tokT(j, n);
+        return say(`${nm}: causou ${n} de dano a cada oponente e cada jogador criou ${n} Tesouro(s)`);
       }
       case 'gyreblade': {
         const m = P(i).bf.map(C).filter((x) => is(x, 'Creature') && /\bMerfolk\b/.test(D(x).t)).sort((a, b) => pow(b) - pow(a))[0];
