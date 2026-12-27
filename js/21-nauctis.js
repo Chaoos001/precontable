@@ -375,8 +375,34 @@ F2.unshift(
     return r;
   };
 }
+/* dive: a criatura fica imbloqueável até causar dano de combate pela primeira vez */
+const nauDive = (b) => {
+  if (!b || where(b.id)?.[1] !== 'bf') return;
+  b.dive = 1;
+  b.kwc = [...new Set([...(b.kwc || []), 'Unblockable'])];
+  say(`${D(b).n} mergulhou: imbloqueável até causar dano de combate`);
+};
+const nauSurface = (b) => {
+  if (!b?.dive) return;
+  delete b.dive;
+  b.kwc = (b.kwc || []).filter((k) => k !== 'Unblockable');
+  if (!b.kwc.length) delete b.kwc;
+  say(`${D(b).n} causou dano de combate e voltou à superfície (pode ser bloqueada de novo)`);
+};
+{
+  const f0 = fire;
+  fire = function (ev, x = {}) {
+    if (((ev === 'dmg' && x.cb) || ev === 'dmgc') && x.c?.dive) nauSurface(x.c);
+    if (/^(leave|die|gy)$/.test(ev) && x.c?.dive) {
+      delete x.c.dive;
+      x.c.kwc = (x.c.kwc || []).filter((k) => k !== 'Unblockable');
+    }
+    return f0.apply(this, arguments);
+  };
+}
 /* ---------- Nauctis: mecânicas novas (Eminence, Flow, schooling, dive) e cartas novas ---------- */
 RW.unshift(
+  [/\battach it to target Merfolk creature you control\. That creature dives\.?/g, 'nauctis gyreblade.'],
   [/\s*This ability triggers only if ~ is in the command zone or on the battlefield\.?/g, ''],
   [/\bchoose target creature card in your graveyard that was discarded this turn\. Put that card onto the battlefield\. It gains haste and decayed\.?/g, 'nauctis onslaught.'],
   [/\byou may discard all the cards in your hand\. If you do, draw that many cards\.?/g, 'discard your hand, then draw that many cards.'],
@@ -387,14 +413,15 @@ RW.unshift(
   [/\s*(?:When you cast ~, )?copy it for each mana from a Treasure spent to cast it\. You may choose new targets for the copies\.?/g, ' nauctis lure.'],
   [/\bif mana from a Treasure was spent to cast it, put a \+1\/\+1 counter on ~\.?/g, 'nauctis hulldown.'],
   [/\bif ~ is tapped, look at the top six cards of your library\..+$/g, 'nauctis hanno.'],
-  [/\byou may tap an untapped Merfolk you control\. If you do, ~ dives\.?/g, 'nauctis dive.'],
+  [/\byou may tap an untapped Merfolk you control\. If you do, ~ dives\.?/g, 'nauctis swordsmer.'],
   [/\byou may tap two untapped Merfolk you control\. When you do, target creature gains myriad until end of turn\.?/g, 'nauctis myriad.'],
   [/\bfor each player, choose up to one target noncreature artifact or noncreature enchantment that player controls\. Turn those permanents face down\. They're Island lands\.?/g, 'nauctis wildwater.'],
-  [/\byou may reselect which player or permanent target attacking creature is attacking\. You may have that creature dive\.?/g, 'nauctis dive.'],
+  [/\byou may reselect which player or permanent target attacking creature is attacking\. You may have that creature dive\.?/g, 'nauctis tideturner.'],
   [/\beach player may put a \+1\/\+1 counter on an untapped creature they control\. If a player does, that creature dives and that player can't attack you or permanents you control until your next turn\.?/g, 'nauctis pinneon.'],
-  [/(?:~|\bthat creature|\bthis creature|\bit) dives\.?/gi, 'nauctis dive.'],
-  [/\bThat creature dives\.?/g, 'nauctis dive.'],
-  [/\battach it to target Merfolk creature you control\. nauctis dive\./g, 'attach ~ to target Merfolk creature you control.'],
+  [/(?:~|\bthis creature) dives\.?/gi, 'nauctis diveself.'],
+  [/\b(?:that creature|it) dives\.?/gi, 'nauctis divethat.'],
+  [/\bThat creature dives\.?/g, 'nauctis divethat.'],
+  
   [/\beach player returns all creature cards that share a creature type with their commander from their graveyard to the battlefield\.?/gi, 'nauctis rally.'],
   [/\bthat player chooses a creature card in their graveyard\. Put that card onto the battlefield under your control\.?/g, 'nauctis lodea.'],
   [/\bput the top card of your library into your hand\. Each player loses life equal to that card's mana value\.?/g, 'nauctis deepdrinker.'],
@@ -407,13 +434,14 @@ RW.unshift(
   [/\bdestroy all creatures with mana value less than X, where X is the greatest mana value among your commanders\. You gain X life\.?/gi, 'nauctis drown.'],
   [/\btarget player mills cards equal to the amount of mana spent to cast it\.?/g, 'nauctis relic.'],
 );
-for (const w of ['onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', 'hulldown', 'hanno', 'dive', 'myriad', 'wildwater', 'pinneon', 'rally', 'lodea', 'deepdrinker', 'beckon', 'vivien', 'gyshuffle', 'spiny', 'drown', 'relic'])
+for (const w of ['gyreblade', 'diveself', 'divethat', 'diveeq', 'swordsmer', 'tideturner', 'onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', 'hulldown', 'hanno', 'dive', 'myriad', 'wildwater', 'pinneon', 'rally', 'lodea', 'deepdrinker', 'beckon', 'vivien', 'gyshuffle', 'spiny', 'drown', 'relic'])
   F2.unshift([RX('nauctis ' + w), () => ({ k: 'nau2', w })]);
 {
   const s0 = doStep0;
   const crs = (j) => P(j).bf.filter((x) => is(C(x), 'Creature'));
   const typs = (b) => ((D(b).t.split('—')[1] || '').trim().split(/\s+/)).filter((z) => /^[A-Z]/.test(z));
   const cmdsOf = (j) => Object.values(S.cards).filter((b) => b.cmd && (b.ow ?? b.o) === j);
+  const tokT0 = 0;
   const tokT = (j, n) => s0(j, { id: 'nau', k: '', src: null }, { k: 'tok', q: n, tap: false, n: 'Treasure' }, null);
   doStep0 = function (i, c, s, ch) {
     if (s.k !== 'nau2') return s0.apply(this, arguments);
@@ -470,8 +498,47 @@ for (const w of ['onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', '
         if (!src.tap) return say(`${nm} não está virado: nada acontece`);
         return pushT(src, i, 'look at the top six cards of your library. You may put a Merfolk permanent card with mana value 3 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.', {}, 1);
       }
-      case 'dive':
-        return say(`${nm}: "dive" (mergulhar) — a regra dessa palavra ainda não foi revelada, então não tem efeito no site por enquanto`);
+      case 'diveself':
+        return nauDive(src);
+      case 'divethat': {
+        const b = (ch && C(ch) && is(C(ch), 'Creature') ? C(ch) : null) || (c.ev && C(c.ev) && is(C(c.ev), 'Creature') ? C(c.ev) : null) || (src.at && C(src.at)) || null;
+        return b ? nauDive(b) : say(`${nm}: nenhuma criatura para mergulhar`);
+      }
+      case 'gyreblade': {
+        const m = P(i).bf.map(C).filter((x) => is(x, 'Creature') && /\bMerfolk\b/.test(D(x).t)).sort((a, b) => pow(b) - pow(a))[0];
+        if (!m || where(src.id)?.[1] !== 'bf') return say(`${nm}: nenhum Tritão para equipar`);
+        src.at = m.id;
+        say(`${nm} foi anexada a ${D(m).n}`);
+        return nauDive(m);
+      }
+      case 'diveeq': {
+        const b = src.at && C(src.at);
+        return b ? nauDive(b) : undefined;
+      }
+      case 'swordsmer': {
+        const m = P(i).bf.map(C).find((x) => x.id !== src.id && !x.tap && is(x, 'Creature') && /\bMerfolk\b/.test(D(x).t) && !S.att?.[x.id]);
+        if (!m || where(src.id)?.[1] !== 'bf') return;
+        if (!P(i).bot) {
+          return pedeO(i, c, `${nm}: virar ${D(m).n} para ${nm} mergulhar (fica imbloqueável até causar dano de combate)?`, [
+            { l: `Virar ${D(m).n}`, L: [{ k: 'nau2', w: 'swGo', m: m.id }] },
+            { l: 'Não', L: [] },
+          ]);
+        }
+        m.tap = true;
+        say(`${P(i).name} virou ${D(m).n}`);
+        return nauDive(src);
+      }
+      case 'swGo': {
+        const m = C(s.m);
+        if (!m || m.tap) return;
+        m.tap = true;
+        say(`${P(i).name} virou ${D(m).n}`);
+        return nauDive(src);
+      }
+      case 'tideturner': {
+        const b = Object.keys(S.att || {}).map(C).filter((x) => x && x.o === i).sort((a, b) => pow(b) - pow(a))[0];
+        return b ? nauDive(b) : say(`${nm}: nenhuma criatura sua atacando para mergulhar`);
+      }
       case 'myriad':
         return say(`${nm}: myriad ainda não é automático no site`);
       case 'pinneon': {
@@ -481,6 +548,7 @@ for (const w of ['onslaught', 'chum', 'cephalo', 'covenant', 'ruptra', 'lure', '
           if (!b) continue;
           if (j !== i && !P(j).bot) continue;
           b.pp = (b.pp || 0) + 1;
+          nauDive(b);
           if (j !== i) (P(j).noAtt ??= {})[i] = S.turn;
           say(`${P(j).name} colocou um marcador +1/+1 em ${D(b).n}`);
         }
