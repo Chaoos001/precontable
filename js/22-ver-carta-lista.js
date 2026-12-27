@@ -20,7 +20,7 @@
     z.id = 'vcz';
     z.setAttribute('role', 'dialog');
     z.setAttribute('aria-label', d.n);
-    z.innerHTML = `<div class="vcz-in"><div class="vcz-img">${d.i ? `<img src="${esc(d.i)}" alt="${esc(d.n)}">` : `<div class="vcz-sem">Sem imagem</div>`}</div><div class="vcz-tx"><h2>${esc(d.n)}</h2>${d.m ? `<p class="vcz-m">${esc(d.m)}</p>` : ''}<p class="vcz-t">${esc(d.t || '')}</p><p>${txt(d)}</p>${d.p ? `<p class="vcz-pt">${esc(d.p)}</p>` : ''}${d.leak || d.prov ? `<p class="vcz-av">${d.prov ? 'Carta provisória: o texto ainda não foi revelado.' : 'Carta vazada: texto transcrito da foto, pode mudar no lançamento.'}</p>` : ''}<p id="pto" class="pto"></p><button id="ptb" data-do="ptx" data-a="${esc(d.n)}">Ver em português</button></div></div><div class="vcz-nav"><button data-vz="-1" ${k <= 0 ? 'disabled' : ''}>‹ Anterior</button><span>${k + 1} de ${L.length}</span><button data-vz="1" ${k >= L.length - 1 ? 'disabled' : ''}>Próxima ›</button><button data-vz="x" class="go">Voltar à lista</button></div>`;
+    z.innerHTML = `<div class="vcz-in"><div class="vcz-img">${d.i ? `<img src="${esc(d.i)}" alt="${esc(d.n)}">` : `<div class="vcz-sem">Sem imagem</div>`}</div><div class="vcz-tx"><h2>${esc(d.n)}</h2>${d.m ? `<p class="vcz-m">${esc(d.m)}</p>` : ''}<p class="vcz-t">${esc(d.t || '')}</p><p>${txt(d)}</p>${d.p ? `<p class="vcz-pt">${esc(d.p)}</p>` : ''}${d.leak || d.prov ? `<p class="vcz-av">${d.prov ? 'Carta provisória: o texto ainda não foi revelado.' : 'Carta vazada: texto transcrito da foto, pode mudar no lançamento.'}</p>` : ''}<p id="pto" class="pto"></p>${d.prov ? '' : `<button id="ptb" data-do="ptx" data-a="${esc(d.n)}">Ver em português</button>`}</div></div><div class="vcz-nav"><button data-vz="-1" ${k <= 0 ? 'disabled' : ''}>‹ Anterior</button><span>${k + 1} de ${L.length}</span><button data-vz="1" ${k >= L.length - 1 ? 'disabled' : ''}>Próxima ›</button><button data-vz="x" class="go">Voltar à lista</button></div>`;
     document.getElementById('dlg').append(z);
     z.querySelector('[data-vz="x"]').focus({ preventScroll: true });
   };
@@ -85,4 +85,19 @@
   };
   setTimeout(checa, 4000);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checa());
+}
+/* Cartas provisórias já estão com o aviso em português: não mandar para o tradutor */
+{
+  const p0 = DO.ptx;
+  DO.ptx = async (n) => {
+    const d = DB[key(n)];
+    if (d?.prov) {
+      const o = document.getElementById('pto'),
+        b = document.getElementById('ptb');
+      if (o) o.textContent = 'Esta carta ainda não tem texto oficial revelado, então não há tradução. O aviso acima já está em português.';
+      b?.remove();
+      return;
+    }
+    return p0(n);
+  };
 }
